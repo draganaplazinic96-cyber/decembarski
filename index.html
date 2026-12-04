@@ -26,6 +26,7 @@ main{padding:16px}h1{font-size:20px;margin:4px 0 12px}h2{font-size:19px;margin:8
 .neg{color:var(--red)}.pos{color:var(--green)}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th.spt,th.pseu{color:var(--c)}td{cursor:pointer}tr.now td{background:#fff8e6}.ok{color:var(--green);text-decoration:line-through}
 @media(max-width:600px){.row{flex-direction:column}.body{width:100%}main{padding:12px}th,td{padding:6px;font-size:13px}}
+.mode{display:flex;gap:6px;align-items:center;margin:6px 0 10px}.mode .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}.badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;font-size:11px;border:1px solid var(--line);background:#f5f6f7}.badge.free{background:#e2f1e8;color:var(--green);border-color:#b7dec7}.badge.work{background:#f8e4e2;color:var(--red);border-color:#ebc4bf}
 </style>
 </head>
 <body>
@@ -182,52 +183,46 @@ AREAS.forEach(a=>{S.pseu.areas.push([a[0].replace(/^\d+\.\s*/,''),parseInt(a[1][
 const PN={1:'1. čitanje · upoznavanje',2:'2. čitanje · temeljno',3:'3. čitanje · ponavljanje'};
 const aiOf=(s,n)=>S[s].areas.findIndex(a=>n>=a[1]&&n<=a[2]);
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-// raspored po tematskim celinama: [dan, čitanje, prvo pitanje, poslednje pitanje, celina]
-const PLAN={
- spt:[
-  [4,1,1,17,'Sloboda, utilitarizam, pravda i jednakost'],
-  [5,1,18,34,'Komunitarizam, liberalizam, nacija i građanstvo'],
-  [6,1,35,49,'Multikulturalizam, rod i etika brige'],
-  [7,1,50,65,'Demokratija: od Šmita i Marksa do postdemokratije'],
-  [8,2,1,12,'Sloboda i utilitarizam'],
-  [9,2,13,21,'Liberalna pravda, država blagostanja i komunitarizam'],
-  [10,2,22,28,'Politički liberalizam i nacionalizam'],
-  [11,2,29,34,'Građanstvo, republikanizam i vrline'],
-  [12,2,35,42,'Kosmopolitizam i multikulturalizam'],
-  [13,2,43,49,'Rod i etika brige'],
-  [14,2,50,65,'Demokratija i postdemokratija'],
-  [15,3,1,34,'Sloboda, pravda, liberalizam i građanstvo'],
-  [16,3,35,65,'Razlike, rod i demokratija']],
- pseu:[
-  [4,1,1,21,'Temelji: sistem, ugovori, nadležnosti, teorije i kriza'],
-  [5,1,22,40,'Podela vlasti i političke institucije'],
-  [6,1,41,68,'Sud, ECB, ostala tela i komunitarni metod'],
-  [7,1,69,85,'Međuvladin metod, otvorena koordinacija i krize'],
-  [8,1,86,105,'Javnost, stranke, interesne grupe i demokratija'],
-  [9,2,1,10,'Politički sistem, evolucija, država i ugovori'],
-  [10,2,11,21,'Nadležnosti, teorije integracije i kriza'],
-  [11,2,22,30,'Podela vlasti, Evropski savet i Savet ministara'],
-  [12,2,31,40,'Komisija i Evropski parlament'],
-  [13,2,41,52,'Sud pravde, ECB, nepolitička tela i modeli upravljanja'],
-  [14,2,53,60,'Komunitarni metod: zakonodavna i izvršna vlast'],
-  [15,2,61,68,'Komunitarni metod: Sud i konstitucionalizacija'],
-  [16,2,69,78,'Međuvladin i otvoreni metod koordinacije'],
-  [17,2,79,85,'Upravljanje krizom'],
-  [18,2,86,105,'Javnost, stranke, interesne grupe i demokratija'],
-  [19,3,1,52,'Sistem, integracija i institucije'],
-  [20,3,53,105,'Politički proces, kriza i demokratija']]};
-const TASKS=[];
-for(const s in PLAN)PLAN[s].forEach(([d,p,a,b,name])=>TASKS.push({s,p,d,a,b,name}));
-TASKS.sort((x,y)=>x.d-y.d||(x.s===y.s?x.p-y.p:x.s==='spt'?-1:1));
 const START=4;
 const DAYS=range(START,21);
+const isExam=d=>d===17||d===21;
+const isFree=d=>state&&state.free&&d in state.free?!!state.free[d]:d<=9;
+const dayInfo=d=>isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan (učenje 10:00–19:00)':'radni dan · učenje pre posla (09:00–13:00 · u 14:00 krećeš)';
+function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].areas[aiOf(s,n)][0];if(!seen.includes(nm))seen.push(nm)}return seen.length<=3?seen.join(', '):seen.slice(0,2).join(', ')+' … '+seen[seen.length-1]}
+function allocSubj(s,days){
+ const items=[];for(let p=1;p<=3;p++)for(let n=1;n<=S[s].q.length;n++)items.push({p,n,m:S[s].mins[p][n-1]});
+ const totM=items.reduce((x,i)=>x+i.m,0),wArr=days.map(d=>isFree(d)?2:1),totW=wArr.reduce((x,w)=>x+w,0);
+ const out=[];let idx=0,cumW=0,cumM=0;
+ days.forEach((d,di)=>{
+  cumW+=wArr[di];const target=di===days.length-1?totM:totM*(cumW/totW);
+  const startIdx=idx,remDays=days.length-1-di;
+  if(di===days.length-1){idx=items.length}else{
+   while(idx<items.length-remDays){
+    const nextM=cumM+items[idx].m;
+    if(idx>startIdx&&Math.abs(nextM-target)>Math.abs(cumM-target))break;
+    cumM=nextM;idx++
+   }
+  }
+  const slice=items.slice(startIdx,idx);
+  let i=0;while(i<slice.length){const p=slice[i].p,a=slice[i].n;while(i<slice.length&&slice[i].p===p)i++;const b=slice[i-1].n;out.push({s,p,d,a,b,name:areaLabel(s,a,b)})}
+ });
+ return out
+}
+let TASKS=[];
+function rebuildTasks(){
+ const sptDays=range(START,16),pseuDays=[...range(START,16),18,19,20];
+ TASKS=[...allocSubj('spt',sptDays),...allocSubj('pseu',pseuDays)];
+ TASKS.sort((x,y)=>x.d-y.d||(x.s===y.s?x.p-y.p:x.s==='spt'?-1:1))
+}
 
 const KEY='uporedo_spt_pseu_v1';
-const fresh=()=>({t:{},c:{},b:{},red:{spt:{},pseu:{}},rz:{spt:{},pseu:{}},used:{},cu:[],pl:[],cmt:null,view:'today',day:null,sub:'spt',pass:1,open:{}});
+const fresh=()=>({t:{},c:{},b:{},free:{},red:{spt:{},pseu:{}},rz:{spt:{},pseu:{}},used:{},cu:[],pl:[],cmt:null,view:'today',day:null,sub:'spt',pass:1,open:{}});
 let state=fresh();
 try{const o=localStorage.getItem(KEY);if(o)state={...state,...JSON.parse(o)};else{
  for(const [k,s] of [['spt_ucenje_v1','spt'],['pseu_ucenje_nov_v2','pseu'],['pseu_ucenje_tajmer_v1','pseu'],['pseu_3citanja_v1','pseu']]){const x=JSON.parse(localStorage.getItem(k)||'null');if(x&&x.red)Object.assign(state.red[s],x.red)}}}catch(e){}
+if(!state.free)state.free={};rebuildTasks();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+function setFree(d,v,ev){if(ev)ev.stopPropagation();state.free[d]=!!v;rebuildTasks();save();render()}
 const p2=x=>String(x).padStart(2,'0');
 const clk=ms=>{const d=new Date(ms);return d.getDate()+'.'+(d.getMonth()+1)+'. '+p2(d.getHours())+':'+p2(d.getMinutes())};
 const mmss=ms=>{ms=Math.abs(Math.round(ms/1000));return p2(Math.floor(ms/60))+':'+p2(ms%60)};
@@ -298,13 +293,15 @@ function go(o){Object.assign(state,o);edit='';save();render()}
 const sum=(a,f)=>a.reduce((x,t)=>x+f(t),0);
 function vToday(){const d=Math.max(START,state.day||today()),list=TASKS.filter(t=>t.d===d),back=TASKS.filter(t=>t.d<today()&&cnt(t)<t.b-t.a+1);
  let h=`<div class="nav"><button class="btn" onclick="go({day:${Math.max(START,d-1)}})">‹</button><h2>${wd(d)}, ${d}. 12.${d===today()?' · danas':''}</h2><button class="btn" onclick="go({day:${Math.min(21,d+1)}})">›</button></div>`;
+ if(!isExam(d))h+=`<div class="mode"><button class="btn ${isFree(d)?'on':''}" onclick="setFree(${d},true)">Slobodna (udri dan)</button><button class="btn ${!isFree(d)?'on':''}" onclick="setFree(${d},false)">Radim</button></div>`;
+ h+=`<p class="sum">${dayInfo(d)}</p>`;
  const ex=Object.values(S).filter(s=>s.exam===d);ex.forEach(s=>h+=`<div class="exam">Ispit: ${s.name}</div>`);
  if(list.length)h+=`<p class="sum">Plan: <b>${hm(sum(list,mins))}</b> učenja + ${hm(sum(list,pauseMin))} pauza · preostalo ${hm(sum(list,leftMin))}</p>`;
- h+=list.map(t=>taskCard(t,'today')).join('')||(ex.length?'':'<p class="sum">Nema planiranih pitanja.</p>');
+ h+=list.map(t=>taskCard(t,'today')).join('')||(ex.length?'':'<p class="sum">Nema planiranih pitanja. Ako nešto kasni, ovo je mesto za to.</p>');
  if(d===today()&&back.length)h+=`<h3 class="neg">Zaostatak: ${sum(back,t=>t.b-t.a+1-cnt(t))} pitanja · ${hm(sum(back,leftMin))}</h3>`+back.map(t=>taskCard(t,'back')).join('');
  return h}
 function vPlan(){const cell=(d,s)=>{if(S[s].exam===d&&s==='spt')return '<b>ISPIT 09:00</b>';if(S[s].exam===d)return '<b>ISPIT 10:00</b>';return TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.p}. čit.</b> ${t.a}–${t.b}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||'—'};
- return `<div class="tw"><table><tr><th>Dan</th><th class="spt">SPT</th><th class="pseu">PSEU</th><th>Ukupno</th></tr>${DAYS.map(d=>{const l=TASKS.filter(t=>t.d===d);return `<tr class="${d===today()?'now':''}" onclick="go({view:'today',day:${d}})"><td><b>${d}. 12.</b><small>${wd(d).slice(0,3)}</small></td><td>${cell(d,'spt')}</td><td>${cell(d,'pseu')}</td><td>${l.length?hm(sum(l,mins))+`<small>+ ${hm(sum(l,pauseMin))} pauza</small>`:'—'}</td></tr>`}).join('')}</table></div><p class="sum">Ukupno učenja: SPT ${hm(sum(TASKS.filter(t=>t.s==='spt'),mins))} · PSEU ${hm(sum(TASKS.filter(t=>t.s==='pseu'),mins))}</p>`}
+ return `<div class="tw"><table><tr><th>Dan</th><th class="spt">SPT</th><th class="pseu">PSEU</th><th>Ukupno</th></tr>${DAYS.map(d=>{const l=TASKS.filter(t=>t.d===d);return `<tr class="${d===today()?'now':''}" onclick="go({view:'today',day:${d}})"><td><b>${d}. 12.</b><small>${wd(d).slice(0,3)}</small>${isExam(d)?'<small>ispit</small>':`<button class="badge ${isFree(d)?'free':'work'}" onclick="setFree(${d},${!isFree(d)},event)" title="Klikni da promeniš">${isFree(d)?'slobodna':'radim'}</button>`}</td><td>${cell(d,'spt')}</td><td>${cell(d,'pseu')}</td><td>${l.length?hm(sum(l,mins))+`<small>+ ${hm(sum(l,pauseMin))} pauza</small>`:'—'}</td></tr>`}).join('')}</table></div><p class="sum">Ukupno učenja: SPT ${hm(sum(TASKS.filter(t=>t.s==='spt'),mins))} · PSEU ${hm(sum(TASKS.filter(t=>t.s==='pseu'),mins))}</p>`}
 function vSub(s){const p=state.pass,l=TASKS.filter(t=>t.s===s&&t.p===p);
  return `<h2>${S[s].name}</h2><p class="sum">Ispit ${S[s].examTxt}</p><div class="tabs small">${[1,2,3].map(i=>`<button class="${p===i?'on':''}" onclick="go({pass:${i}})">${PN[i]}</button>`).join('')}</div><p class="sum">${sum(l,cnt)} / ${S[s].q.length} pitanja · ukupno ${hm(sum(l,mins))}</p>`+l.map(t=>taskCard(t,'sub')).join('')}
 function vRed(){return Object.keys(S).map(s=>{const l=Object.keys(state.red[s]).filter(n=>state.red[s][n]).map(Number).sort((a,b)=>a-b);return `<section class="card ${s}"><div class="head static"><span><b class="tag">${S[s].short}</b> Crvena zona</span><span class="r">${l.length}</span></div>${l.map(n=>`<div class="row ${state.rz[s][n]?'fin':''}"><div class="body qt"><span class="n">${n}.</span> ${S[s].q[n-1]}</div><div class="ctl"><button class="btn" onclick="toggle('rz','${s}',${n})">${state.rz[s][n]?'↺':'Ponovljeno'}</button><button class="btn flag on" onclick="toggle('red','${s}',${n})">🔴</button></div></div>`).join('')||'<div class="row">Ništa nije označeno.</div>'}</section>`}).join('')}
@@ -327,7 +324,7 @@ function tick(){
  document.querySelectorAll('[data-el]').forEach(e=>{const [g,k]=e.dataset.el.split(':');e.textContent=rest(g,k)});
  if(r&&r.g==='t'&&!pz){const o=span(state.t[r.k])-planOf('t',r.k)*60000;const key=o>0?r.k+':'+Math.floor(o/300000):'';if(key&&key!==lastKey){lastKey=key;say(r.k);save();const m=document.getElementById('msg');m.textContent=state.cmt.t;m.className=state.cmt.k}}}
 function togglePause(){if(isPaused())unpause();else state.pl.push([Date.now(),null]);save();tick()}
-function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();save();render()}
+function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();rebuildTasks();save();render()}
 function draft(k,v){state.c[k]=state.c[k]||{};state.c[k].t=v;save()}
 function cmCtx(k){const x=parse(k),s=S[x.s],ai=aiOf(x.s,x.n),t=state.t[k],a=t&&t.s?span(t)/60000:null,planMin=s.mins[x.p][x.n-1];
  return {kind:'q',s:x.s,subj:s.name,title:s.q[x.n-1],area:s.areas[ai][0],ai,planMin,act:a,fin:!!(t&&t.e),delta:a==null?null:a-planMin,drift:drift()/60000,avgMin:s.mins[x.p].reduce((p,q)=>p+q,0)/s.q.length}}
