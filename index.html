@@ -38,10 +38,13 @@ h1{font-size:1.4rem}h2{font-size:1.25rem}h3{font-size:1rem}
 .qt{font-size:1.08rem}th,td{padding:12px 14px}#drift{padding:6px 18px}
 @media(max-width:1100px){html{font-size:18px}}
 @media(max-width:600px){html{font-size:16px}header{padding:10px 12px}main{padding:12px}th,td{padding:6px;font-size:.85rem}}
+#alarm{position:fixed;inset:0;z-index:20;background:rgba(31,41,51,.6);display:flex;align-items:center;justify-content:center;padding:16px}#alarm[hidden]{display:none}
+.al{background:var(--card);border-radius:14px;padding:24px;max-width:520px;width:100%;text-align:center;border-top:6px solid var(--red)}.al b{display:block;font-size:1.4rem}.al p{margin:10px 0 18px}.al .btn{margin:4px;font-size:1rem}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="top"><span id="drift"></span><span id="now"></span><button class="btn" id="pz" onclick="togglePause()"></button></div><div id="msg"></div></div></header>
+<div id="alarm" hidden><div class="al"><b>⏰ Vreme je isteklo</b><p id="alTxt"></p><button class="btn go" onclick="alarmDone()">Završila</button><button class="btn stop" onclick="snooze()">Snooze 5 min</button></div></div>
 <main><h1>Plan učenja</h1><div id="exams"></div><nav class="tabs" id="nav"></nav><div id="app"></div></main>
 <script>
 const SPT_Q = [
@@ -314,7 +317,7 @@ function rebuildTasks(){
 }
 
 const KEY='uporedo_spt_spi_v2';
-const fresh=()=>({t:{},c:{},b:{},free:{},red:{spt:{},spi:{},kol:{}},rz:{spt:{},spi:{},kol:{}},used:{},cu:[],pl:[],cmt:null,view:'today',day:null,sub:'spt',pass:1,open:{}});
+const fresh=()=>({t:{},c:{},b:{},free:{},red:{spt:{},spi:{},kol:{}},rz:{spt:{},spi:{},kol:{}},used:{},cu:[],pl:[],snz:{},cmt:null,view:'today',day:null,sub:'spt',pass:1,open:{}});
 let state=fresh();
 try{const o=localStorage.getItem(KEY);if(o)state={...state,...JSON.parse(o)};}catch(e){}
 if(!state.free)state.free={};
@@ -360,7 +363,24 @@ function pick(s,type,ai){const M=S[s].msg,U=state.used[s+type]=state.used[s+type
  const pool=th.length&&(Math.random()<.65||!ge.length)?th:ge,[i,x]=pool[Math.floor(Math.random()*pool.length)];U.push(i);return x}
 function say(k){const x=parse(k),late=drift()>30000;state.cmt={t:pick(x.s,late?'l':'p',aiOf(x.s,x.n)),k:late?'late':'ahead'}}
 function stopAll(){const r=running();if(r)state[r.g][r.k].e=Date.now()}
+// ---- alarm ----
+const SNOOZE=5*60000;
+let audio=null,lastBeep=0,ringing=null;
+// zvuk sme da krene tek posle klika na stranici
+function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function beep(){if(!audio)return;[0,.3,.6].forEach(d=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+d;o.type='square';o.frequency.value=880;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.25,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.22)})}
+function checkAlarm(){const r=running(),box=document.getElementById('alarm');ringing=null;
+ if(r&&!isPaused()){const key=r.g+':'+r.k,at=(state.snz||{})[key]||planOf(r.g,r.k)*60000;if(span(state[r.g][r.k])>=at)ringing=r}
+ box.hidden=!ringing;
+ if(!ringing){lastBeep=0;return}
+ const x=parse(ringing.k);
+ document.getElementById('alTxt').textContent=ringing.g==='b'?'Pauza je gotova.':S[x.s].short+' · '+x.n+'. '+S[x.s].q[x.n-1];
+ if(Date.now()-lastBeep>=2000){lastBeep=Date.now();beep()}}
+function snooze(){if(!ringing)return;state.snz=state.snz||{};state.snz[ringing.g+':'+ringing.k]=span(state[ringing.g][ringing.k])+SNOOZE;save();checkAlarm()}
+function alarmDone(){if(!ringing)return;const {g,k}=ringing;act('end',g,k);checkAlarm()}
+const unsnooze=(g,k)=>{if(state.snz)delete state.snz[g+':'+k]};
 function act(a,g,k){
+ if(a!=='end')unsnooze(g,k);
  if(a==='start'){unpause();stopAll();state[g][k]={s:Date.now()};if(g==='t')say(k)}
  else if(a==='end'){unpause();state[g][k].e=Date.now();if(g==='t')say(k)}
  else if(a==='reset')delete state[g][k];
@@ -373,6 +393,7 @@ function saveEd(g,k){const old=state[g][k]||{},read=(i,o)=>{const v=document.get
  if(!s&&e)return fail('Upiši i početak.');
  if(s&&e&&e<=s)return fail('Kraj mora biti posle početka.');
  if(s&&!e&&r&&!(r.g===g&&r.k===k))return fail('Nešto drugo je već u toku.');
+ unsnooze(g,k);
  if(!s)delete state[g][k];else state[g][k]=e?{s,e}:{s};
  edit='';save();render()}
 function controls(g,k,start){const t=state[g][k]||{},a=(x,l,c)=>`<button class="btn ${c}" onclick="act('${x}','${g}','${k}')">${l}</button>`;
@@ -416,6 +437,7 @@ function render(){
  tick()}
 let lastDay=today(),lastKey='';
 function tick(){
+ checkAlarm();
  if(today()!==lastDay){lastDay=today();render();return}
  const d=drift(),r=running(),pz=isPaused(),el=document.getElementById('drift');
  el.className=pz?'':d>30000?'late':d<-30000?'ahead':'';
@@ -432,7 +454,10 @@ function cmCtx(k){const x=parse(k),s=S[x.s],ai=aiOf(x.s,x.n),t=state.t[k],a=t&&t
  return {kind:'q',s:x.s,subj:s.name,title:s.q[x.n-1],area:s.areas[ai][0],ai,planMin,act:a,fin:!!(t&&t.e),delta:a==null?null:a-planMin,drift:drift()/60000,avgMin:s.mins[x.p].reduce((p,q)=>p+q,0)/s.q.length}}
 function sendCm(k){const i=document.getElementById('cm_'+k);if(!i||!i.value.trim())return;const text=i.value.trim();draft(k,text);
  const c=cmCtx(k);const r=localReply(c,text);state.c[k].r=r;save();const o=document.getElementById('cr_'+k);if(o)o.textContent=r}
-render();setInterval(tick,1000);
+document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
+render();
+// tajmer u pozadinskoj niti, da alarm radi i kad je tab u pozadini
+try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)']))).onmessage=tick}catch(e){setInterval(tick,1000)}
 
 </script>
 </body>
