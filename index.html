@@ -197,6 +197,7 @@ const PER_PAGE={1:4,2:1,3:0.5}; // min po strani · 1: prvo čitanje · 2: ponav
 for(const k of ['spt','spi']){const w=S[k].mins[2],tw=w.reduce((a,x)=>a+x,0),out={};
  for(const p in PER_PAGE){let c=0,prev=0;out[p]=w.map(x=>{c+=x;const t=Math.round(PAGES[k]*PER_PAGE[p]*c/tw),m=t-prev;prev=t;return m})}
  S[k].mins=out}
+S.spi.mins[1]=S.spi.mins[1].map(m=>m+2); // +2 min po SPI pitanju u 1. čitanju
 [39,42,64].forEach(n=>{if(S.spt.q.length)S.spt.q[n-1]={"39": "Grupno-diferencirana prava: liberalni kulturalizam i granice autonomije", "42": "Modeli multikulturalizma: slučaj imigrantskih grupa", "64": "Postdemokratija kao pojmovni otklon od realne demokratije"}[n]});
 // kolokvijum: 15. 12., počinje se 10. 12. · str. 15–59 i 127–196 (115 strana), 16 pitanja · samo čitanje
 const KOL_Q=[
@@ -234,7 +235,7 @@ const isExam=d=>d===17||d===18;
 const isFree=d=>state&&state.free&&d in state.free?!!state.free[d]:[8,9,10,13].includes(d);
 const dayInfo=d=>d===17?'ispit iz SPT u 09:00 · posle toga SPI':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan (učenje 10:00–19:00)':'radni dan · učenje pre posla (09:00–13:00 · u 14:00 krećeš)';
 function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].areas[aiOf(s,n)][0];if(!seen.includes(nm))seen.push(nm)}return seen.length<=3?seen.join(', '):seen.slice(0,2).join(', ')+' … '+seen[seen.length-1]}
-// ---- raspored je stalan; sve što nije čekirano do 04:00 dodaje se na POČETAK današnjeg dana ----
+// ---- ako kasniš sa 1. čitanjem, ostatak se ravnomerno raspoređuje na preostale dane (slobodan dan nosi duplo) ----
 const sumL=(s,p,l)=>l.reduce((x,n)=>x+S[s].mins[p][n-1],0);
 const dayNo=ms=>Math.round((studyDate(ms)-new Date(2026,11,0))/86400000);
 // dan u kom je pitanje čekirano (0 = nije)
@@ -295,10 +296,19 @@ function basePlan(){
  const kol=[[1,10,1,4],[1,11,5,7],[1,12,8,14],[1,13,15,16],[2,14,1,16]].flatMap(([p,d,a,b])=>runs('kol',p,d,range(a,b)));
  return [...spt,...spi,...kol]
 }
+// predmet kod kog 1. čitanje kasni dobija nov raspored za preostale dane: isti redosled pitanja, po celim oblastima gde može
+function spread(t0,base){
+ for(const [s,last,rev] of [['spt',14,[15,16]],['spi',15,[16,17]]]){
+  const late=base.some(t=>t.s===s&&t.p===1&&t.d<t0&&range(t.a,t.b).some(n=>{const x=doneDay(s,1,n);return !x||x>=t0}));
+  if(!late)continue;
+  const load=d=>s==='spi'?TASKS.filter(t=>t.s==='spt'&&t.d===d).reduce((x,t)=>x+sumL(t.s,t.p,range(t.a,t.b)),0):0;
+  TASKS=[...TASKS.filter(t=>t.s!==s),...subjectPlan(s,last,rev,t0,load).map(t=>({...t,c:0}))]
+ }
+}
 function rebuildTasks(){
- const t0=today(),g={};
+ const t0=today(),g={},base=basePlan();
  const add=(s,p,d,c,n)=>(g[[s,p,d,c]]=g[[s,p,d,c]]||{s,p,d,c,l:[]}).l.push(n);
- for(const t of basePlan())for(const n of range(t.a,t.b)){
+ for(const t of base)for(const n of range(t.a,t.b)){
   const {s,p,d}=t,x=doneDay(s,p,n);
   if(x&&x<t0)add(s,p,x,0,n);                       // prošlo i čekirano: ostaje kod dana kad je urađeno
   else if(p===3&&doneDay(s,1,n)&&doneDay(s,1,n)<t0)continue; // te teze se dodaju niže
@@ -311,6 +321,7 @@ function rebuildTasks(){
   if(r&&r<t0&&(!z||z>=t0))add(s,3,t0,r<t0-1?1:0,n)
  }
  TASKS=Object.values(g).flatMap(x=>runs(x.s,x.p,x.d,x.l.sort((a,b)=>a-b)).map(t=>({...t,c:x.c})));
+ spread(t0,base);
  // prvo zaostatak, pa predmet sa manje strana (SPI), unutar njega prvo teze od juče
  const o=t=>t.p===3?0:t.p;
  TASKS.sort((x,y)=>x.d-y.d||y.c-x.c||PAGES[x.s]-PAGES[y.s]||o(x)-o(y)||x.a-y.a)
@@ -326,6 +337,7 @@ for(const m of ['red','rz'])state[m].kol=state[m].kol||{};
 if(!state.seed){if(!state.t['spi-1-1']){const s=new Date(2026,11,8,18,44).getTime();state.t['spi-1-1']={s,e:s+970000}}state.seed=1}
 if(!state.seed2){const at=(h,m,sec)=>{const s=new Date(2026,11,8,h,m).getTime();return {s,e:s+sec*1000,d:8}};
  if(!state.b['spi-1-1'])state.b['spi-1-1']=at(20,15,652);if(!state.t['spi-1-2'])state.t['spi-1-2']=at(22,30,1666);state.seed2=1}
+if(!state.seed3){if(!state.b['spi-1-2']&&![state.t,state.b].some(g=>Object.values(g).some(t=>t.s&&!t.e)))state.b['spi-1-2']={s:new Date(2026,11,8,23,2).getTime(),d:8};state.seed3=1}
 // prvi put: otvoren dan je dan poslednjeg upisanog rada
 if(!state.cur){const all=Object.values(state.t).filter(t=>t.s);if(all.length){const last=new Date(Math.max(...all.map(t=>t.s))-4*3600000);state.cur=Math.min(18,Math.max(START,last.getDate()))}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
@@ -477,7 +489,7 @@ function tick(){
  document.querySelectorAll('[data-el]').forEach(e=>{const [g,k]=e.dataset.el.split(':');e.textContent=rest(g,k)});
  if(r&&r.g==='t'&&!pz){const o=span(state.t[r.k])-planOf('t',r.k)*60000;const key=o>0?r.k+':'+Math.floor(o/300000):'';if(key&&key!==lastKey){lastKey=key;say(r.k);save();const m=document.getElementById('msg');m.textContent=state.cmt.t;m.className=state.cmt.k}}}
 function togglePause(){if(isPaused())unpause();else state.pl.push([Date.now(),null]);save();tick()}
-function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();state.seed=1;state.seed2=1;save();render()}
+function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();state.seed=1;state.seed2=1;state.seed3=1;save();render()}
 function draft(k,v){state.c[k]=state.c[k]||{};state.c[k].t=v;save()}
 function cmCtx(k){const x=parse(k),s=S[x.s],ai=aiOf(x.s,x.n),t=state.t[k],a=t&&t.s?span(t)/60000:null,planMin=s.mins[x.p][x.n-1];
  return {kind:'q',s:x.s,subj:s.name,title:s.q[x.n-1],area:s.areas[ai][0],ai,planMin,act:a,fin:!!(t&&t.e),delta:a==null?null:a-planMin,drift:drift()/60000,avgMin:s.mins[x.p].reduce((p,q)=>p+q,0)/s.q.length}}
