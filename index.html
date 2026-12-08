@@ -203,33 +203,17 @@ const SPT_W=[2160,696,945,784,1000,731,1150,1060,1269,941,1261,950,1292,584,1410
 {const tw=SPT_W.reduce((a,x)=>a+x,0);for(const [p,r] of [[1,4.5],[2,2],[3,.5]]){let c=0,prev=0;S.spt.mins[p]=SPT_W.map(x=>{c+=x;const t=Math.round(114*r*c/tw),m=Math.max(1,t-prev);prev+=m;return m})}}
 S.spt.mins[1]=S.spt.mins[1].map(m=>Math.max(10,m)); // 1. čitanje: nijedno SPT pitanje kraće od 10 min
 [39,42,64].forEach(n=>{if(S.spt.q.length)S.spt.q[n-1]={"39": "Grupno-diferencirana prava: liberalni kulturalizam i granice autonomije", "42": "Modeli multikulturalizma: slučaj imigrantskih grupa", "64": "Postdemokratija kao pojmovni otklon od realne demokratije"}[n]});
-// kolokvijum: 15. 12., počinje se 10. 12. · str. 15–59 i 127–196 (115 strana), 16 pitanja · samo čitanje
-const KOL_Q=[
-"Kako razumeti de/post/ideologizovani, globalizovani i evropeizovani ideološki prostor?",
-"Nova konfiguracija ideološkog prostora (razlike unutar levice i desnice)",
-"Ideološki prostor iz perspektive društvene strukture (+ evropeizacija)",
-"Uticaj globalizacije na ideološki prostor – jačanje centrifugalnosti",
-"Kako razmatrati ideologije partija u Srbiji: da li su tranziciona društva zaista nešto posebno?",
-"Teorijski okvir: razumevanje ideološkog prostora, osnovne linije podela i dinamika njihove promene (Kičelt)",
-"Faze razvoja partijskih sistema (Bjelašak, evropeizacija i populizam)",
-"Organizacija političkih partija – opšti okvir (tipologija partija, personalizacija, profesionalizacija, itd.)",
-"Teorijski pristupi problemu partijske organizacije",
-"Osnovni modeli, dimenzije i indikatori unutarstranačkih odnosa",
-"Organizaciona struktura partija u Srbiji",
-"Prezidencijalizacija političkih partija – koncepti i osnovne interpretacije",
-"Prezidencijalizacija partija u Srbiji",
-"Genetičke karakteristike partija u Srbiji",
-"Teorijski okvir – šta je članstvo i od čega zavisi razumevanje pojma?",
-"Članstvo u političkim partijama u Srbiji"];
-// pitanja 1–7 = str. 15–59 (45 strana), 8–16 = str. 127–196 (70 strana); unutar dela strane ravnomerno
-const KOL_W=KOL_Q.map((q,i)=>i<7?45/7:70/9);
-S.kol={short:'KOL',name:'Spasojević & Stojiljković: Između uverenja i interesa',exam:15,examTxt:'15. 12.',q:KOL_Q,
- areas:[['Ideološki prostor',1,4],['Ideologije partija u Srbiji',5,7],['Organizacija partija: teorija',8,10],['Organizacija i prezidencijalizacija u Srbiji',11,14],['Članstvo',15,16]],
+// kolokvijum: 15. 12., počinje se 8. 12. · Orlović, Partije i partijski sistemi · skripta (23 str.), 20 pitanja · samo čitanje
+const KOL_Q=["Pojam, poreklo i nastanak političkih partija", "Konstitutivni elementi i definisanje partija", "Uloga i funkcije partija", "Tipologija partija – kadrovske, masovne i sveobuhvatne partije", "Tipologija partija – kartel, klijentelističke i partije kao izborno-profesionalne organizacije", "Unutrašnji odnosi i modeli partijske organizacije", "Partije kao piramidalne organizacije moći", "Teorija društvenih rascepa, Lipset-Rokanov model", "Kritike i korekcije modela društvenih rascepa i primena modela u Istočnoj i Centralnoj Evropi", "Teorije partijskih sistema", "Partijski sistemi sa dominantnom strankom, dvopartijski, višepartijski, umerenog i polarizovanog pluralizma", "Međuuticaj izbornog i partijskog sistema, „Diveržeov zakon“ i „Diveržeova hipoteza“", "Institucionalni i sociostrukturni uticaji na partijski sistem, međuuticaj socijalnih rascepa i izbornog sistema na partijski sistem", "Političke partije i politički marketing", "Političke partije i izborne kampanje", "Šta sve utiče na izborne kampanje?", "Značaj političkih partija za demokratiju i odnos između unutarpartijske nedemokratičnosti i demokratije", "Institucionalizacija partija u novim demokratijama i demokratizacija", "Antipartijski sentimenti, sumnja u partije i kritika partija", "Da li političke partije imaju alternativu?"];
+// dužina svakog pitanja u stranama skripte
+const KOL_W=[1.1,1.25,.65,1,1.6,1.95,.75,1.5,.75,1.25,1.65,1.3,.8,1.15,.9,1.65,1.25,.65,1.05,.8];
+S.kol={short:'KOL',name:'Orlović: Partije i partijski sistemi',exam:15,examTxt:'15. 12.',q:KOL_Q,
+ areas:[['Pojam, funkcije i tipologija partija',1,5],['Organizacija i moć',6,7],['Rascepi i partijski sistemi',8,11],['Izborni sistem, marketing i kampanje',12,16],['Partije i demokratija',17,20]],
  msg:{T:Array.from({length:5},()=>({l:[],p:[]})),GL:SPT_MSG.GL,GP:SPT_MSG.GP},mins:{}};
-PAGES.kol=115;
+PAGES.kol=23;
 const ORD={kol:0,spi:1,spt:2}; // redosled u danu: SPI pa SPT
-{let c=0,prev=0;S.kol.mins[1]=KOL_W.map(x=>{c+=x;const t=Math.round(c*2),m=t-prev;prev=t;return m})} // samo čitanje: 2 min po strani
-{let c=0,prev=0;S.kol.mins[2]=KOL_W.map(x=>{c+=x;const t=Math.round(c),m=t-prev;prev=t;return m})} // pređi sve: 1 min po strani
+S.kol.mins[1]=KOL_W.map(w=>Math.max(10,Math.round(w*3))); // čitanje, nijedno kraće od 10 min
+S.kol.mins[2]=KOL_W.map(w=>Math.max(1,Math.round(w))); // pređi sve: 1 min po strani
 const KOL_PN={1:'Samo čitanje',2:'Pređi sve'};
 const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Teze od juče · samo pročitati'};
 const aiOf=(s,n)=>S[s].areas.findIndex(a=>n>=a[1]&&n<=a[2]);
@@ -269,6 +253,8 @@ function firstRead(s,days,w,base,pool,pend){
   }
  })(0,0,[],0,[]);
  days.forEach((d,i)=>{if(i&&cut[i-1])out.push(...runs(s,3,d,cut[i-1]));if(cut[i])out.push(...runs(s,1,d,cut[i]))});
+ // teze za poslednji dan 1. čitanja idu sutradan
+ const z=days[days.length-1]+1;if(cut[days.length-1]&&z<S[s].exam)out.push(...runs(s,3,z,cut[days.length-1]));
  return out
 }
 function subjectPlan(s,last,[d1,d2],t0,base){
@@ -280,7 +266,7 @@ function subjectPlan(s,last,[d1,d2],t0,base){
  const days=t0<=last?range(t0,last):t0<=d2?[t0]:[];
  if(days.length){
   const pool=all.filter(n=>open(1,n));
-  const pend=t0<=last?all.filter(n=>!open(1,n)&&open(3,n)):[];
+  const pend=t0<=last+1?all.filter(n=>!open(1,n)&&open(3,n)):[];
   out.push(...firstRead(s,days,days.map(d=>isFree(d)?2:1),days.map(base),pool,pend))
  }
  // ponavljanje: po pola gradiva, rez na kraju oblasti; nečekirano iz prve polovine ide u drugu
@@ -297,8 +283,8 @@ function basePlan(){
  // SPI popunjava dane tako da ukupno opterećenje bude što ujednačenije
  const load=d=>spt.filter(t=>t.d===d).reduce((x,t)=>x+sumL(t.s,t.p,range(t.a,t.b)),0);
  const spi=subjectPlan('spi',15,[16,17],START,load);
- // kolokvijum: čitanje 10–13, a 14. (dan pred kolokvijum) pređe se sve
- const kol=[[1,10,1,4],[1,11,5,7],[1,12,8,14],[1,13,15,16],[2,14,1,16]].flatMap(([p,d,a,b])=>runs('kol',p,d,range(a,b)));
+ // kolokvijum: čitanje od 8. do 13., a 14. (dan pred kolokvijum) pređe se sve
+ const kol=[[1,8,1,5],[1,9,6,7],[1,10,8,11],[1,11,12,13],[1,12,14,16],[1,13,17,20],[2,14,1,20]].flatMap(([p,d,a,b])=>runs('kol',p,d,range(a,b)));
  return [...spt,...spi,...kol]
 }
 // predmet kod kog 1. čitanje kasni dobija nov raspored za preostale dane: isti redosled pitanja, po celim oblastima gde može
@@ -321,7 +307,7 @@ function rebuildTasks(){
   else if(p!==3&&t0<=S[s].exam)add(s,p,t0,1,n);    // nezavršeno ide na početak današnjeg dana
  }
  // teze: za sve što je pročitano pre danas, a teze još nisu čekirane
- for(const [s,last] of [['spt',14],['spi',15]])if(t0<=last)for(const n of range(1,S[s].q.length)){
+ for(const [s,last] of [['spt',14],['spi',15]])if(t0<=last+1)for(const n of range(1,S[s].q.length)){
   const r=doneDay(s,1,n),z=doneDay(s,3,n);
   if(r&&r<t0&&(!z||z>=t0))add(s,3,t0,r<t0-1?1:0,n)
  }
