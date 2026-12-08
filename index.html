@@ -215,7 +215,7 @@ const ORD={kol:0,spi:1,spt:2}; // redosled u danu: SPI pa SPT
 S.kol.mins[1]=KOL_W.map(w=>Math.max(10,Math.round(w*3))); // čitanje, nijedno kraće od 10 min
 S.kol.mins[2]=KOL_W.map(w=>Math.max(1,Math.round(w))); // pređi sve: 1 min po strani
 const KOL_PN={1:'Samo čitanje',2:'Pređi sve'};
-const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Teze od juče · samo pročitati'};
+const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Jučerašnje gradivo – teze'};
 const aiOf=(s,n)=>S[s].areas.findIndex(a=>n>=a[1]&&n<=a[2]);
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const START=8;
@@ -297,6 +297,7 @@ function spread(t0,base){
  }
 }
 function rebuildTasks(){
+ syncGroups();
  const t0=today(),g={},base=basePlan();
  const add=(s,p,d,c,n)=>(g[[s,p,d,c]]=g[[s,p,d,c]]||{s,p,d,c,l:[]}).l.push(n);
  for(const t of base)for(const n of range(t.a,t.b)){
@@ -358,7 +359,12 @@ const wd=d=>['nedelja','ponedeljak','utorak','sreda','četvrtak','petak','subota
 
 const id=(s,p,n)=>s+'-'+p+'-'+n;
 const parse=k=>{const [s,p,n]=k.split('-');return {s,p:+p,n:+n}};
-const planOf=(g,k)=>{const x=parse(k);if(g==='b')return areaEnd(x.s,x.n)?PAUSE_AREA:PAUSE;return S[x.s].mins[x.p][x.n-1]};
+// teze su jedna stavka: upis stoji na prvom pitanju, a g je spisak pitanja koja pokriva
+const GRP={},TEZE='Jučerašnje gradivo – teze';
+const grp=k=>(state.t[k]&&state.t[k].g)||GRP[k];
+const planOf=(g,k)=>{const x=parse(k);if(g==='b')return areaEnd(x.s,x.n)?PAUSE_AREA:PAUSE;const l=x.p===3&&grp(k);return l?l.reduce((m,n)=>m+S[x.s].mins[3][n-1],0):S[x.s].mins[x.p][x.n-1]};
+function syncGroups(){for(const k in state.t)if(state.t[k].via)delete state.t[k];
+ for(const k in state.t){const t=state.t[k];if(t.g&&t.e){const x=parse(k);for(const n of t.g){const j=id(x.s,3,n);if(!state.t[j])state.t[j]={e:t.e,d:t.d,via:k}}}}}
 const isPaused=()=>state.pl.length>0&&state.pl[state.pl.length-1][1]==null;
 const unpause=()=>{if(isPaused())state.pl[state.pl.length-1][1]=Date.now()};
 function span(t){if(!t||!t.s)return 0;const e=t.e||Date.now();let o=0;state.pl.forEach(([x,y])=>{const a=Math.max(t.s,x),b=Math.min(e,y==null?Date.now():y);if(b>a)o+=b-a});return Math.max(0,e-t.s-o)}
@@ -366,7 +372,7 @@ const running=()=>{for(const g of ['t','b'])for(const k in state[g])if(state[g][
 const over=(g,k)=>{const t=state[g][k],x=span(t)-planOf(g,k)*60000;return t.e?x:Math.max(0,x)};
 // kašnjenje po stvarnom satu: vreme od prvog „Počela“ tog dana minus ono što je po planu dotle trebalo da prođe
 // (planirano za urađena pitanja + planirane pauze posle njih). „Stani“ zaustavlja brojanje.
-const breakAfter=k=>{const x=parse(k);return (areaEnd(x.s,x.n)?PAUSE_AREA:x.p===1?PAUSE:0)*60000};
+const breakAfter=k=>{const x=parse(k),l=x.p===3&&grp(k);if(l)x.n=l[l.length-1];return (areaEnd(x.s,x.n)?PAUSE_AREA:x.p===1?PAUSE:0)*60000};
 function drift(){
  const now=today(),q=Object.keys(state.t).filter(k=>state.t[k].s&&entryDay(state.t[k])===now);
  if(!q.length)return 0;
@@ -385,7 +391,7 @@ const mins=t=>range(t.a,t.b).reduce((x,n)=>x+S[t.s].mins[t.p][n-1],0);
 const leftMin=t=>range(t.a,t.b).filter(n=>!done(t.s,t.p,n)).reduce((x,n)=>x+S[t.s].mins[t.p][n-1],0);
 // 15 min na kraju oblasti; u 1. čitanju i 5 min između pitanja; posle poslednjeg u danu nema pauze
 function breaksOf(t){const out={},day=TASKS.filter(x=>x.d===t.d),last=day[day.length-1]===t;
- for(let n=t.a;n<=t.b;n++){if(last&&n===t.b)break;if(areaEnd(t.s,n))out[n]=PAUSE_AREA;else if(t.p===1&&n<t.b)out[n]=PAUSE}
+ for(let n=t.p===3?t.b:t.a;n<=t.b;n++){if(last&&n===t.b)break;if(areaEnd(t.s,n))out[n]=PAUSE_AREA;else if(t.p===1&&n<t.b)out[n]=PAUSE}
  return out}
 const pauseMin=t=>Object.values(breaksOf(t)).reduce((x,m)=>x+m,0);
 
@@ -408,14 +414,14 @@ function checkAlarm(){const r=running(),box=document.getElementById('alarm');rin
  box.hidden=!ringing;
  if(!ringing){lastBeep=0;return}
  const x=parse(ringing.k);
- document.getElementById('alTxt').textContent=ringing.g==='b'?'Pauza je gotova.':S[x.s].short+' · '+x.n+'. '+S[x.s].q[x.n-1];
+ document.getElementById('alTxt').textContent=ringing.g==='b'?'Pauza je gotova.':S[x.s].short+' · '+(x.p===3?TEZE:x.n+'. '+S[x.s].q[x.n-1]);
  if(Date.now()-lastBeep>=4000){lastBeep=Date.now();beep()}}
 function snooze(){if(!ringing)return;state.snz=state.snz||{};state.snz[ringing.g+':'+ringing.k]=span(state[ringing.g][ringing.k])+SNOOZE;save();checkAlarm()}
 function alarmDone(){if(!ringing)return;const {g,k}=ringing;act('end',g,k);checkAlarm()}
 const unsnooze=(g,k)=>{if(state.snz)delete state.snz[g+':'+k]};
 function act(a,g,k){
  if(a!=='end')unsnooze(g,k);
- if(a==='start'){unpause();stopAll();state[g][k]={s:Date.now(),d:today()};if(g==='t')say(k)}
+ if(a==='start'){unpause();stopAll();state[g][k]={s:Date.now(),d:today()};if(g==='t'&&GRP[k])state[g][k].g=GRP[k];if(g==='t')say(k)}
  else if(a==='end'){unpause();state[g][k].e=Date.now();if(g==='t')say(k)}
  else if(a==='reset')delete state[g][k];
  save();render()}
@@ -429,10 +435,10 @@ function saveEd(g,k){const old=state[g][k]||{},read=(i,o)=>{const v=document.get
  if(s&&!e&&r&&!(r.g===g&&r.k===k))return fail('Nešto drugo je već u toku.');
  unsnooze(g,k);
  const d=old.d||Math.min(today(),Math.max(START,dayNo(s)));
- if(!s)delete state[g][k];else state[g][k]=e?{s,e,d}:{s,d};
+ if(!s)delete state[g][k];else{state[g][k]=e?{s,e,d}:{s,d};if(g==='t'&&(old.g||GRP[k]))state[g][k].g=old.g||GRP[k]}
  edit='';save();render()}
 function controls(g,k,start){const t=state[g][k]||{},a=(x,l,c)=>`<button class="btn ${c}" onclick="act('${x}','${g}','${k}')">${l}</button>`;
- return `<div class="ctl">${t.e?a('reset','↺',''):t.s?a('end','Završila','stop'):a('start',start,'go')}<button class="btn" title="Upiši vreme ručno" onclick="openEd('${g}:${k}')">✎</button>${g==='t'?flag(k):''}</div>`}
+ return `<div class="ctl">${t.e?a('reset','↺',''):t.s?a('end','Završila','stop'):a('start',start,'go')}<button class="btn" title="Upiši vreme ručno" onclick="openEd('${g}:${k}')">✎</button>${g==='t'&&parse(k).p!==3?flag(k):''}</div>`}
 const flag=k=>{const x=parse(k);return `<button class="btn flag ${state.red[x.s][x.n]?'on':''}" title="Crvena zona" onclick="toggle('red','${x.s}',${x.n})">🔴</button>`};
 function toggle(m,s,n){state[m][s][n]=!state[m][s][n];save();render()}
 function timeLine(g,k){const t=state[g][k]||{},plan=planOf(g,k);let h=`plan ${plan} min`;
@@ -442,10 +448,13 @@ function timeLine(g,k){const t=state[g][k]||{},plan=planOf(g,k);let h=`plan ${pl
 function editor(g,k){if(edit!==g+':'+k)return '';const t=state[g][k]||{};return `<div class="ed"><label>Počela <input type="datetime-local" step="1" id="edS" value="${loc(t.s)}"></label><label>Završila <input type="datetime-local" step="1" id="edE" value="${loc(t.e)}"></label><button class="btn go" onclick="saveEd('${g}','${k}')">Sačuvaj</button><button class="btn" onclick="openEd('')">Otkaži</button><span class="neg" id="edErr"></span></div>`}
 function qRow(s,p,n){const k=id(s,p,n),t=state.t[k]||{},c=state.c[k]||{};
  return `<div class="row ${t.e?'fin':t.s?'run':''}"><div class="body"><div class="qt"><span class="n">${n}.</span> ${S[s].q[n-1]}</div><div class="meta">${timeLine('t',k)}</div>${editor('t',k)}<div class="cm"><input id="cm_${k}" placeholder="Komentar…" value="${esc(c.t)}" oninput="draft('${k}',this.value)" onkeydown="if(event.key==='Enter')sendCm('${k}')"><button class="btn" onclick="sendCm('${k}')">Odgovori</button></div><div class="rep" id="cr_${k}">${esc(c.r)}</div></div>${controls('t',k,'Počela')}</div>`}
+function tzRow(t){const k=id(t.s,3,t.a);GRP[k]=range(t.a,t.b);const e=state.t[k]||{},c=state.c[k]||{};
+ return `<div class="row ${e.e?'fin':e.s?'run':''}"><div class="body"><div class="qt">${TEZE} <span class="n">(pitanja ${t.a}–${t.b})</span></div><div class="meta">${timeLine('t',k)}</div>${editor('t',k)}<div class="cm"><input id="cm_${k}" placeholder="Komentar…" value="${esc(c.t)}" oninput="draft('${k}',this.value)" onkeydown="if(event.key==='Enter')sendCm('${k}')"><button class="btn" onclick="sendCm('${k}')">Odgovori</button></div><div class="rep" id="cr_${k}">${esc(c.r)}</div></div>${controls('t',k,'Počela')}</div>`}
 function bRow(k){const t=state.b[k]||{};return `<div class="row brk ${t.e?'fin':t.s?'run':''}"><div class="body"><div class="qt">☕ Pauza ${planOf('b',k)} min</div><div class="meta">${timeLine('b',k)}</div>${editor('b',k)}</div>${controls('b',k,'Počni')}</div>`}
 function taskCard(t,pre){const key=pre+id(t.s,t.p,t.d)+'-'+t.a,c=cnt(t),total=t.b-t.a+1,open=!!state.open[key],br=breaksOf(t);let body='';
- if(open){let last=-1;for(let n=t.a;n<=t.b;n++){const ai=aiOf(t.s,n);if(ai!==last){body+=`<div class="area">${S[t.s].areas[ai][0]}</div>`;last=ai}body+=qRow(t.s,t.p,n);if(br[n])body+=bRow(id(t.s,t.p,n))}}
- return `<section class="card ${t.s} ${c===total?'full':''}"><button class="head" onclick="openCard('${key}')"><span><b class="tag">${S[t.s].short}</b> ${t.c?'<b class="neg">Zaostatak ·</b> ':''}${(t.s==='kol'?KOL_PN:PN)[t.p]}<small>${t.name}</small><small>${pre==='today'?'':t.d+'. 12. · '}pitanja ${t.a}–${t.b}</small></span><span class="r">${c} / ${total} ${open?'▾':'▸'}<small>${hm(mins(t))}${pauseMin(t)?' + '+hm(pauseMin(t))+' pauza':''}</small></span></button><div class="bar"><i style="width:${c/total*100}%"></i></div>${body}</section>`}
+ if(open&&t.p===3){body=tzRow(t);if(br[t.b])body+=bRow(id(t.s,3,t.b))}
+ else if(open){let last=-1;for(let n=t.a;n<=t.b;n++){const ai=aiOf(t.s,n);if(ai!==last){body+=`<div class="area">${S[t.s].areas[ai][0]}</div>`;last=ai}body+=qRow(t.s,t.p,n);if(br[n])body+=bRow(id(t.s,t.p,n))}}
+ return `<section class="card ${t.s} ${c===total?'full':''}"><button class="head" onclick="openCard('${key}')"><span><b class="tag">${S[t.s].short}</b> ${t.c?'<b class="neg">Zaostatak ·</b> ':''}${(t.s==='kol'?KOL_PN:PN)[t.p]}<small>${t.name}</small><small>${pre==='today'?'':t.d+'. 12. · '}pitanja ${t.a}–${t.b}</small></span><span class="r">${t.p===3?(c===total?1:0)+' / 1':c+' / '+total} ${open?'▾':'▸'}<small>${hm(mins(t))}${pauseMin(t)?' + '+hm(pauseMin(t))+' pauza':''}</small></span></button><div class="bar"><i style="width:${c/total*100}%"></i></div>${body}</section>`}
 function openCard(k){state.open[k]=!state.open[k];save();render()}
 function go(o){Object.assign(state,o);edit='';save();render()}
 const sum=(a,f)=>a.reduce((x,t)=>x+f(t),0);
@@ -457,7 +466,7 @@ function vToday(){const d=Math.max(START,state.day||today()),list=TASKS.filter(t
  if(list.length)h+=`<p class="sum">Plan: <b>${hm(sum(list,mins))}</b> učenja + ${hm(sum(list,pauseMin))} pauza · preostalo ${hm(sum(list,leftMin))}</p>`;
  h+=list.map(t=>taskCard(t,'today')).join('')||(ex.length?'':'<p class="sum">Nema planiranih pitanja.</p>');
  return h}
-function vPlan(){const cell=(d,s)=>{if(S[s].exam===d)return s==='kol'?'<b>KOLOKVIJUM</b>':'<b>ISPIT '+S[s].examTxt.split('· ')[1]+'</b>';return TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.c?'zaostatak · ':''}${{1:t.s==='kol'?'čitanje':'1. čit.',2:t.s==='kol'?'sve':'ponavljanje ½',3:'teze od juče'}[t.p]}</b> ${t.a}–${t.b}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||'—'};
+function vPlan(){const cell=(d,s)=>{if(S[s].exam===d)return s==='kol'?'<b>KOLOKVIJUM</b>':'<b>ISPIT '+S[s].examTxt.split('· ')[1]+'</b>';return TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.c?'zaostatak · ':''}${{1:t.s==='kol'?'čitanje':'1. čit.',2:t.s==='kol'?'sve':'ponavljanje ½',3:'jučerašnje gradivo – teze'}[t.p]}</b> ${t.a}–${t.b}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||'—'};
  return `<div class="tw"><table><tr><th>Dan</th><th class="spt">SPT</th><th class="spi">SPI</th><th class="kol">KOL</th><th>Ukupno</th></tr>${DAYS.map(d=>{const l=TASKS.filter(t=>t.d===d);return `<tr class="${d===today()?'now':''}" onclick="go({view:'today',day:${d}})"><td><b>${d}. 12.</b><small>${wd(d).slice(0,3)}</small>${isExam(d)?'<small>ispit</small>':`<button class="badge ${isFree(d)?'free':'work'}" onclick="setFree(${d},${!isFree(d)},event)" title="Klikni da promeniš">${isFree(d)?'slobodna':'radim'}</button>`}</td><td>${cell(d,'spt')}</td><td>${cell(d,'spi')}</td><td>${cell(d,'kol')}</td><td>${l.length?hm(sum(l,mins))+`<small>+ ${hm(sum(l,pauseMin))} pauza</small>`:'—'}</td></tr>`}).join('')}</table></div><p class="sum">Ukupno učenja: SPT ${hm(sum(TASKS.filter(t=>t.s==='spt'),mins))} · SPI ${hm(sum(TASKS.filter(t=>t.s==='spi'),mins))} · KOL ${hm(sum(TASKS.filter(t=>t.s==='kol'),mins))}</p>`}
 function vSub(s){const p=state.pass,l=TASKS.filter(t=>t.s===s&&t.p===p);
  return `<h2>${S[s].name}</h2><p class="sum">Ispit ${S[s].examTxt}</p><div class="tabs small">${[1,2].map(i=>`<button class="${p===i?'on':''}" onclick="go({pass:${i}})">${(s==='kol'?KOL_PN:PN)[i]}</button>`).join('')}</div><p class="sum">${sum(l,cnt)} / ${S[s].q.length} pitanja · ukupno ${hm(sum(l,mins))}</p>`+l.map(t=>taskCard(t,'sub')).join('')}
@@ -486,8 +495,8 @@ function tick(){
 function togglePause(){if(isPaused())unpause();else state.pl.push([Date.now(),null]);save();tick()}
 function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();state.seed=1;state.seed2=1;state.seed3=1;state.seed4=1;save();render()}
 function draft(k,v){state.c[k]=state.c[k]||{};state.c[k].t=v;save()}
-function cmCtx(k){const x=parse(k),s=S[x.s],ai=aiOf(x.s,x.n),t=state.t[k],a=t&&t.s?span(t)/60000:null,planMin=s.mins[x.p][x.n-1];
- return {kind:'q',s:x.s,subj:s.name,title:s.q[x.n-1],area:s.areas[ai][0],ai,planMin,act:a,fin:!!(t&&t.e),delta:a==null?null:a-planMin,drift:drift()/60000,avgMin:s.mins[x.p].reduce((p,q)=>p+q,0)/s.q.length}}
+function cmCtx(k){const x=parse(k),s=S[x.s],ai=aiOf(x.s,x.n),t=state.t[k],a=t&&t.s?span(t)/60000:null,planMin=planOf('t',k);
+ return {kind:'q',s:x.s,subj:s.name,title:x.p===3?TEZE:s.q[x.n-1],area:s.areas[ai][0],ai,planMin,act:a,fin:!!(t&&t.e),delta:a==null?null:a-planMin,drift:drift()/60000,avgMin:s.mins[x.p].reduce((p,q)=>p+q,0)/s.q.length}}
 function sendCm(k){const i=document.getElementById('cm_'+k);if(!i||!i.value.trim())return;const text=i.value.trim();draft(k,text);
  const c=cmCtx(k);const r=localReply(c,text);state.c[k].r=r;save();const o=document.getElementById('cr_'+k);if(o)o.textContent=r}
 document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
