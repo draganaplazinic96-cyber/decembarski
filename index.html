@@ -43,7 +43,7 @@ h1{font-size:1.4rem}h2{font-size:1.25rem}h3{font-size:1rem}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="top"><span id="drift"></span><span id="now"></span><button class="btn" id="pz" onclick="togglePause()"></button></div><div id="msg"></div></div></header>
+<header><div class="wrap"><div class="top"><span id="drift"></span><span id="now"></span><button class="btn" id="pz" onclick="togglePause()"></button><button class="btn go" id="cd" onclick="closeDay()">Završila za danas</button></div><div id="msg"></div></div></header>
 <div id="alarm" hidden><div class="al"><b>⏰ Vreme je isteklo</b><p id="alTxt"></p><button class="btn go" onclick="alarmDone()">Završila</button><button class="btn stop" onclick="snooze()">Snooze 5 min</button></div></div>
 <main><h1>Plan učenja</h1><div id="exams"></div><nav class="tabs" id="nav"></nav><div id="app"></div></main>
 <script>
@@ -238,7 +238,7 @@ function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].area
 const sumL=(s,p,l)=>l.reduce((x,n)=>x+S[s].mins[p][n-1],0);
 const dayNo=ms=>Math.round((studyDate(ms)-new Date(2026,11,0))/86400000);
 // dan u kom je pitanje čekirano (0 = nije)
-const doneDay=(s,p,n)=>{const t=state.t[s+'-'+p+'-'+n];return t&&t.e?Math.max(START,dayNo(t.e)):0};
+const doneDay=(s,p,n)=>{const t=state.t[s+'-'+p+'-'+n];return t&&t.e?entryDay(t):0};
 // od liste pitanja pravi kartice sa uzastopnim brojevima
 function runs(s,p,d,l){const out=[];for(let i=0,j=0;i<l.length;i=j){j=i+1;while(j<l.length&&l[j]===l[j-1]+1)j++;out.push({s,p,d,a:l[i],b:l[j-1],name:areaLabel(s,l[i],l[j-1])})}return out}
 // delovi koji se ne seku: cele oblasti (ili ono što je od njih ostalo); dele se samo ako ima manje oblasti nego dana
@@ -324,6 +324,10 @@ if(!state.free)state.free={};
 for(const m of ['red','rz'])state[m].kol=state[m].kol||{};
 // već odrađeno: SPI pitanje 1, 8.12. od 18:44, trajalo 16:10
 if(!state.seed){if(!state.t['spi-1-1']){const s=new Date(2026,11,8,18,44).getTime();state.t['spi-1-1']={s,e:s+970000}}state.seed=1}
+if(!state.seed2){const at=(h,m,sec)=>{const s=new Date(2026,11,8,h,m).getTime();return {s,e:s+sec*1000,d:8}};
+ if(!state.b['spi-1-1'])state.b['spi-1-1']=at(20,15,652);if(!state.t['spi-1-2'])state.t['spi-1-2']=at(22,30,1666);state.seed2=1}
+// prvi put: otvoren dan je dan poslednjeg upisanog rada
+if(!state.cur){const all=Object.values(state.t).filter(t=>t.s);if(all.length){const last=new Date(Math.max(...all.map(t=>t.s))-4*3600000);state.cur=Math.min(18,Math.max(START,last.getDate()))}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 function setFree(d,v,ev){if(ev)ev.stopPropagation();state.free[d]=!!v;save();render()}
 const p2=x=>String(x).padStart(2,'0');
@@ -334,7 +338,15 @@ const esc=x=>String(x||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(
 // do 4 ujutru računa se prethodni dan
 const studyDate=ms=>{const d=new Date((ms||Date.now())-4*3600000);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const diff=d=>Math.round((new Date(2026,11,d)-studyDate())/86400000);
-const today=()=>Math.min(18,Math.max(START,START-diff(START)));
+const calDay=()=>Math.min(18,Math.max(START,START-diff(START)));
+// „danas“ je dan koji nije zatvoren dugmetom „Završila za danas“, bez obzira na sat
+const today=()=>state.cur||calDay();
+const entryDay=t=>t.d||Math.min(today(),Math.max(START,dayNo(t.s)));
+let armedDay=0;
+function closeDay(){const b=document.getElementById('cd');
+ if(running()){b.textContent='Prvo završi ono što je u toku';setTimeout(()=>b.textContent='Završila za danas',3000);return}
+ if(Date.now()-armedDay>4000){armedDay=Date.now();b.textContent='Klikni ponovo za kraj dana';setTimeout(()=>b.textContent='Završila za danas',4000);return}
+ armedDay=0;unpause();state.cur=Math.min(18,Math.max(today()+1,calDay()));state.cmt=null;state.day=null;state.view='today';b.textContent='Završila za danas';save();render()}
 const wd=d=>['nedelja','ponedeljak','utorak','sreda','četvrtak','petak','subota'][new Date(2026,11,d).getDay()];
 
 const id=(s,p,n)=>s+'-'+p+'-'+n;
@@ -349,7 +361,7 @@ const over=(g,k)=>{const t=state[g][k],x=span(t)-planOf(g,k)*60000;return t.e?x:
 // (planirano za urađena pitanja + planirane pauze posle njih). „Stani“ zaustavlja brojanje.
 const breakAfter=k=>{const x=parse(k);return (areaEnd(x.s,x.n)?PAUSE_AREA:x.p===1?PAUSE:0)*60000};
 function drift(){
- const now=+studyDate(),q=Object.keys(state.t).filter(k=>state.t[k].s&&+studyDate(state.t[k].s)===now);
+ const now=today(),q=Object.keys(state.t).filter(k=>state.t[k].s&&entryDay(state.t[k])===now);
  if(!q.length)return 0;
  const first=Math.min(...q.map(k=>state.t[k].s)),fin=q.filter(k=>state.t[k].e).sort((a,b)=>state.t[a].e-state.t[b].e),run=q.filter(k=>!state.t[k].e);
  const last=run.length?null:fin[fin.length-1];
@@ -382,20 +394,21 @@ const SNOOZE=5*60000;
 let audio=null,lastBeep=0,ringing=null;
 // zvuk sme da krene tek posle klika na stranici
 function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
-function beep(){if(!audio)return;[0,.3,.6].forEach(d=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+d;o.type='square';o.frequency.value=880;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.25,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.22)})}
+// mekano zvonce: tri tona naviše (C–E–G) sa dugim utihnjavanjem
+function beep(){if(!audio)return;[523.25,659.25,783.99].forEach((f,i)=>{const t=audio.currentTime+i*.22;[[f,.22],[f*2,.04]].forEach(([hz,vol])=>{const o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=hz;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.03);v.gain.exponentialRampToValueAtTime(.0001,t+1.3);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+1.35)})})}
 function checkAlarm(){const r=running(),box=document.getElementById('alarm');ringing=null;
  if(r&&!isPaused()){const key=r.g+':'+r.k,at=(state.snz||{})[key]||planOf(r.g,r.k)*60000;if(span(state[r.g][r.k])>=at)ringing=r}
  box.hidden=!ringing;
  if(!ringing){lastBeep=0;return}
  const x=parse(ringing.k);
  document.getElementById('alTxt').textContent=ringing.g==='b'?'Pauza je gotova.':S[x.s].short+' · '+x.n+'. '+S[x.s].q[x.n-1];
- if(Date.now()-lastBeep>=2000){lastBeep=Date.now();beep()}}
+ if(Date.now()-lastBeep>=4000){lastBeep=Date.now();beep()}}
 function snooze(){if(!ringing)return;state.snz=state.snz||{};state.snz[ringing.g+':'+ringing.k]=span(state[ringing.g][ringing.k])+SNOOZE;save();checkAlarm()}
 function alarmDone(){if(!ringing)return;const {g,k}=ringing;act('end',g,k);checkAlarm()}
 const unsnooze=(g,k)=>{if(state.snz)delete state.snz[g+':'+k]};
 function act(a,g,k){
  if(a!=='end')unsnooze(g,k);
- if(a==='start'){unpause();stopAll();state[g][k]={s:Date.now()};if(g==='t')say(k)}
+ if(a==='start'){unpause();stopAll();state[g][k]={s:Date.now(),d:today()};if(g==='t')say(k)}
  else if(a==='end'){unpause();state[g][k].e=Date.now();if(g==='t')say(k)}
  else if(a==='reset')delete state[g][k];
  save();render()}
@@ -408,7 +421,8 @@ function saveEd(g,k){const old=state[g][k]||{},read=(i,o)=>{const v=document.get
  if(s&&e&&e<=s)return fail('Kraj mora biti posle početka.');
  if(s&&!e&&r&&!(r.g===g&&r.k===k))return fail('Nešto drugo je već u toku.');
  unsnooze(g,k);
- if(!s)delete state[g][k];else state[g][k]=e?{s,e}:{s};
+ const d=old.d||Math.min(today(),Math.max(START,dayNo(s)));
+ if(!s)delete state[g][k];else state[g][k]=e?{s,e,d}:{s,d};
  edit='';save();render()}
 function controls(g,k,start){const t=state[g][k]||{},a=(x,l,c)=>`<button class="btn ${c}" onclick="act('${x}','${g}','${k}')">${l}</button>`;
  return `<div class="ctl">${t.e?a('reset','↺',''):t.s?a('end','Završila','stop'):a('start',start,'go')}<button class="btn" title="Upiši vreme ručno" onclick="openEd('${g}:${k}')">✎</button>${g==='t'?flag(k):''}</div>`}
@@ -446,7 +460,7 @@ function render(){
  const v=state.view;
  document.getElementById('nav').innerHTML=[['today','Danas'],['plan','Plan'],['spt','SPT'],['spi','SPI'],['kol','Kolokvijum'],['red','Crvena zona']].map(([k,l])=>`<button class="${v===k?'on':''}" onclick="go({view:'${k}',day:null})">${l}</button>`).join('');
  document.getElementById('exams').innerHTML=Object.keys(S).map(s=>{const x=S[s],n=diff(x.exam),all=TASKS.filter(t=>t.s===s&&t.p!==3),c=sum(all,cnt),tot=x.q.length*2;return `<div class="ex ${s}"><b>${x.short} · ${x.examTxt}</b><span>${n>1?'još '+n+' dana':n===1?'sutra':n===0?'danas':'prošao'} · ${c}/${tot}</span><div class="bar"><i style="width:${c/tot*100}%"></i></div></div>`}).join('');
- document.getElementById('app').innerHTML=(v==='plan'?vPlan():v==='red'?vRed():S[v]?vSub(v):vToday())+'<p class="foot"><button class="btn" id="rst" onclick="resetAll()">Resetuj sve</button></p>';
+ document.getElementById('app').innerHTML=(v==='plan'?vPlan():v==='red'?vRed():S[v]?vSub(v):vToday())+'<p class="foot"><button class="btn" onclick="unlockAudio();beep()">🔔 Poslušaj alarm</button> <button class="btn" id="rst" onclick="resetAll()">Resetuj sve</button></p>';
  const m=document.getElementById('msg');m.textContent=state.cmt?state.cmt.t:'';m.className=state.cmt?state.cmt.k:'';
  tick()}
 let lastDay=today(),lastKey='';
@@ -463,7 +477,7 @@ function tick(){
  document.querySelectorAll('[data-el]').forEach(e=>{const [g,k]=e.dataset.el.split(':');e.textContent=rest(g,k)});
  if(r&&r.g==='t'&&!pz){const o=span(state.t[r.k])-planOf('t',r.k)*60000;const key=o>0?r.k+':'+Math.floor(o/300000):'';if(key&&key!==lastKey){lastKey=key;say(r.k);save();const m=document.getElementById('msg');m.textContent=state.cmt.t;m.className=state.cmt.k}}}
 function togglePause(){if(isPaused())unpause();else state.pl.push([Date.now(),null]);save();tick()}
-function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();state.seed=1;save();render()}
+function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();state.seed=1;state.seed2=1;save();render()}
 function draft(k,v){state.c[k]=state.c[k]||{};state.c[k].t=v;save()}
 function cmCtx(k){const x=parse(k),s=S[x.s],ai=aiOf(x.s,x.n),t=state.t[k],a=t&&t.s?span(t)/60000:null,planMin=s.mins[x.p][x.n-1];
  return {kind:'q',s:x.s,subj:s.name,title:s.q[x.n-1],area:s.areas[ai][0],ai,planMin,act:a,fin:!!(t&&t.e),delta:a==null?null:a-planMin,drift:drift()/60000,avgMin:s.mins[x.p].reduce((p,q)=>p+q,0)/s.q.length}}
