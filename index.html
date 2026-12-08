@@ -345,7 +345,21 @@ const unpause=()=>{if(isPaused())state.pl[state.pl.length-1][1]=Date.now()};
 function span(t){if(!t||!t.s)return 0;const e=t.e||Date.now();let o=0;state.pl.forEach(([x,y])=>{const a=Math.max(t.s,x),b=Math.min(e,y==null?Date.now():y);if(b>a)o+=b-a});return Math.max(0,e-t.s-o)}
 const running=()=>{for(const g of ['t','b'])for(const k in state[g])if(state[g][k].s&&!state[g][k].e)return {g,k};return null};
 const over=(g,k)=>{const t=state[g][k],x=span(t)-planOf(g,k)*60000;return t.e?x:Math.max(0,x)};
-function drift(){const now=+studyDate();let d=0;for(const g of ['t','b'])for(const k in state[g])if(+studyDate(state[g][k].s)===now)d+=over(g,k);return d}
+// kašnjenje po stvarnom satu: vreme od prvog „Počela“ tog dana minus ono što je po planu dotle trebalo da prođe
+// (planirano za urađena pitanja + planirane pauze posle njih). „Stani“ zaustavlja brojanje.
+const breakAfter=k=>{const x=parse(k);return (areaEnd(x.s,x.n)?PAUSE_AREA:x.p===1?PAUSE:0)*60000};
+function drift(){
+ const now=+studyDate(),q=Object.keys(state.t).filter(k=>state.t[k].s&&+studyDate(state.t[k].s)===now);
+ if(!q.length)return 0;
+ const first=Math.min(...q.map(k=>state.t[k].s)),fin=q.filter(k=>state.t[k].e).sort((a,b)=>state.t[a].e-state.t[b].e),run=q.filter(k=>!state.t[k].e);
+ const last=run.length?null:fin[fin.length-1];
+ // kad je sve za danas čekirano, brojač staje
+ const allDone=!run.length&&TASKS.filter(t=>t.d===today()).every(t=>cnt(t)===t.b-t.a+1);
+ let plan=0;
+ for(const k of fin){plan+=planOf('t',k)*60000;
+  if(k!==last)plan+=breakAfter(k);else if(!allDone)plan+=Math.min(span({s:state.t[k].e}),breakAfter(k))}
+ for(const k of run)plan+=Math.min(span(state.t[k]),planOf('t',k)*60000);
+ return span({s:first,e:allDone?state.t[last].e:0})-plan}
 const done=(s,p,n)=>{const t=state.t[id(s,p,n)];return !!(t&&t.e)};
 const cnt=t=>range(t.a,t.b).filter(n=>done(t.s,t.p,n)).length;
 const mins=t=>range(t.a,t.b).reduce((x,n)=>x+S[t.s].mins[t.p][n-1],0);
@@ -441,7 +455,8 @@ function tick(){
  if(today()!==lastDay){lastDay=today();render();return}
  const d=drift(),r=running(),pz=isPaused(),el=document.getElementById('drift');
  el.className=pz?'':d>30000?'late':d<-30000?'ahead':'';
- el.textContent=pz?'Pauza':d>30000?'Kasniš '+mmss(d):d<-30000?'Ispred si '+mmss(d):'Na vremenu';
+ const dt=Math.abs(d)>=3600000?hm(Math.abs(d)/60000):mmss(d);
+ el.textContent=pz?'Pauza':d>30000?'Kasniš '+dt:d<-30000?'Ispred si '+dt:'Na vremenu';
  const rest=(g,k)=>{const x=planOf(g,k)*60000-span(state[g][k]);return (x>=0?'preostalo ':'prekoračeno ')+mmss(x)};
  document.getElementById('now').textContent=r?(r.g==='b'?'Pauza':S[parse(r.k).s].short+' · pitanje '+parse(r.k).n)+' · '+rest(r.g,r.k):'Ništa nije u toku';
  document.getElementById('pz').textContent=pz?'▶ Nastavi':'⏸ Stani';
