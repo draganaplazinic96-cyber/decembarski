@@ -212,7 +212,7 @@ const START=8;
 const DAYS=range(START,18);
 const isExam=d=>d===17||d===18;
 const isFree=d=>state&&state.free&&d in state.free?!!state.free[d]:[8,9,10,13].includes(d);
-const dayInfo=d=>d===16?'samo SPT · od 21h do 07h · ispit 17. 12. u 09:00':d===17?'samo SPI · od 17h do 10h · ispit 18. 12. u 12:00':d===18?'ispit iz SPI u 12:00':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan':'radni dan';
+const dayInfo=d=>d===16?'samo SPT · od 01h do 07h · ispit 17. 12. u 09:00':d===17?'samo SPI · od 17h do 10h · ispit 18. 12. u 12:00':d===18?'ispit iz SPI u 12:00':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan':'radni dan';
 function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].areas[aiOf(s,n)][0];if(!seen.includes(nm))seen.push(nm)}return seen.length<=3?seen.join(', '):seen.slice(0,2).join(', ')+' … '+seen[seen.length-1]}
 // ---- ako kasniš sa 1. čitanjem, ostatak se ravnomerno raspoređuje na preostale dane (slobodan dan nosi duplo) ----
 const sumL=(s,p,l)=>l.reduce((x,n)=>x+S[s].mins[p][n-1],0);
@@ -289,7 +289,7 @@ function spread(t0,base){
 const dt=(d,h,m)=>new Date(2026,11,d,h,m||0).getTime();
 // po jedan neprekidan blok učenja za svaki predmet
 const FIN={
- spt:{d:16,seg:[[dt(16,21),dt(17,7)]],late:dt(17,8)},
+ spt:{d:16,seg:[[dt(17,1),dt(17,7)]],late:dt(17,8)},
  spi:{d:17,seg:[[dt(17,17),dt(18,10)]],late:dt(18,11)}};
 const SLEEP=[];
 const hhmm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -306,7 +306,7 @@ function makeFin(s){
  if(!segs.length)segs=[[now,Math.max(now,F.late)]];
  const len=segs.map(x=>(x[1]-x[0])/60000),win=len.reduce((a,x)=>a+x,0);
  // otprilike jedan obrok na svakih 6 sati, ravnomerno raspoređeno
- const meals=Math.round(win/360),mid=Array.from({length:meals},(_,i)=>(i+1)/(meals+1));
+ const meals=win<=360?0:Math.round(win/360),mid=Array.from({length:meals},(_,i)=>(i+1)/(meals+1));
  let study=Math.max(todo.length*2,(win-meals*MEAL)*BLOCK/(BLOCK+REST)),m,br;
  const wt=n=>w[n-1]*(nov[n-1]?UNREAD:1),tw=todo.reduce((a,n)=>a+wt(n),0);
  // nekoliko prolaza da učenje + pauze tačno popune raspoloživo vreme
@@ -324,10 +324,10 @@ function makeFin(s){
  const at={};let i=0,t=segs[0][0];
  const go=min=>{let left=min*60000;while(i<segs.length-1&&t+left>segs[i][1]){left-=Math.max(0,segs[i][1]-t);t=segs[++i][0]}t+=left};
  for(const n of todo){if(i<segs.length-1&&t>=segs[i][1])t=segs[++i][0];const a=t;go(m[n-1]);at[n]=[a,t];if(br[n])go(br[n])}
- state.f[s]={v:5,m,br,nov,at,segs}
+ state.f[s]={v:6,m,br,nov,at,segs}
 }
 // dok ne klikneš prvo „Počela“, minuti se računaju od ovog trenutka; posle toga stoje
-function ensureFin(){for(const s in FIN)if(!state.f[s]||state.f[s].v!==5||(!finStarted(s)&&today()<=FIN[s].d))makeFin(s)}
+function ensureFin(){if(state.f.spt&&state.f.spt.v!==6)state.off=null;for(const s in FIN)if(!state.f[s]||state.f[s].v!==6||(!finStarted(s)&&today()<=FIN[s].d))makeFin(s)}
 function recalc(s){const d=drift();makeFin(s);state.off={d:today(),v:(state.off&&state.off.d===today()?state.off.v:0)+d};state.cmt=null;save();render()}
 function addFin(){
  ensureFin();
@@ -418,7 +418,7 @@ const over=(g,k)=>{const t=state[g][k],x=span(t)-planOf(g,k)*60000;return t.e?x:
 // (planirano za urađena pitanja + planirane pauze posle njih). „Stani“ zaustavlja brojanje.
 const breakAfter=k=>{const x=parse(k),l=x.p===3&&grp(k);if(l)x.n=l[l.length-1];if(x.p===4)return (state.f[x.s].br[x.n]||0)*60000;return (areaEnd(x.s,x.n)?PAUSE_AREA:x.p===1?PAUSE:0)*60000};
 function drift(){
- const now=today(),q=Object.keys(state.t).filter(k=>state.t[k].s&&entryDay(state.t[k])===now);
+ const now=today(),from=Object.values(FIN).reduce((a,F)=>F.d===now?F.seg[0][0]-3600000:a,0),q=Object.keys(state.t).filter(k=>state.t[k].s>=from&&entryDay(state.t[k])===now);
  if(!q.length)return 0;
  const first=Math.min(...q.map(k=>state.t[k].s)),fin=q.filter(k=>state.t[k].e).sort((a,b)=>state.t[a].e-state.t[b].e),run=q.filter(k=>!state.t[k].e);
  const last=run.length?null:fin[fin.length-1];
