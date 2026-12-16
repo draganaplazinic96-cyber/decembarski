@@ -11,8 +11,8 @@ header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px 
 .wrap,main{max-width:860px;margin:0 auto}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#drift{font-weight:700;padding:4px 12px;border-radius:99px;background:#eef0f2}#drift.late{background:#f8e4e2;color:var(--red)}#drift.ahead{background:#e2f1e8;color:var(--green)}#now{flex:1;color:var(--mut);font-variant-numeric:tabular-nums}
 #msg{font-size:14px;font-style:italic;margin-top:6px;color:var(--mut)}#msg.late{color:var(--red)}#msg.ahead{color:var(--green)}#msg:empty{display:none}
 main{padding:16px}h1{font-size:20px;margin:4px 0 12px}h2{font-size:19px;margin:8px 0}h2::first-letter{text-transform:uppercase}h3{font-size:15px;margin:22px 0 8px}
-#exams{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.ex{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:10px 12px}.ex span{display:block;color:var(--mut);font-size:13px}
-.spt{--c:var(--spt)}.spi{--c:var(--spi)}.kol{--c:var(--green)}.sk{font-size:.65em;font-weight:600;letter-spacing:.06em;margin-left:5px;opacity:.75}.ex b .sk{display:inline;font-size:.65em;color:inherit}
+#exams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ex{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:10px 12px}.ex span{display:block;color:var(--mut);font-size:13px}
+.spt{--c:var(--spt)}.spi{--c:var(--spi)}.sk{font-size:.65em;font-weight:600;letter-spacing:.06em;margin-left:5px;opacity:.75}.ex b .sk{display:inline;font-size:.65em;color:inherit}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}button{font:inherit;cursor:pointer;color:inherit}.tabs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabs.small button{font-size:13px}
 .nav{display:flex;align-items:center;gap:12px;justify-content:space-between}.sum,.foot{color:var(--mut);font-size:14px}.foot{text-align:right;margin-top:28px}
 .exam{background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;margin:8px 0;font-weight:700}
@@ -24,7 +24,7 @@ main{padding:16px}h1{font-size:20px;margin:4px 0 12px}h2{font-size:19px;margin:8
 .ctl{display:flex;gap:5px}.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}.btn.go{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.stop{background:#e8b94a;border-color:#e8b94a}.flag{opacity:.3}.flag.on{opacity:1;background:#f8e4e2}
 .cm{display:flex;gap:5px;margin-top:7px}input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:#fff;color:var(--ink);max-width:100%}.cm input{flex:1;min-width:0}.rep{font-size:13px;font-style:italic;margin-top:5px}.ed{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;align-items:center}
 .neg{color:var(--red)}.pos{color:var(--green)}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th.spt,th.spi,th.kol{color:var(--c)}td{cursor:pointer}tr.now td{background:#fff8e6}.ok{color:var(--green);text-decoration:line-through}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th.spt,th.spi{color:var(--c)}td{cursor:pointer}tr.now td{background:#fff8e6}.ok{color:var(--green);text-decoration:line-through}
 @media(max-width:600px){.row{flex-direction:column}.body{width:100%}main{padding:12px}th,td{padding:6px;font-size:13px}}
 .mode{display:flex;gap:6px;align-items:center;margin:6px 0 10px}.mode .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}.badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;font-size:11px;border:1px solid var(--line);background:#f5f6f7}.badge.free{background:#e2f1e8;color:var(--green);border-color:#b7dec7}.badge.work{background:#f8e4e2;color:var(--red);border-color:#ebc4bf}
 /* veći prikaz za laptop */
@@ -203,19 +203,8 @@ const SPT_W=[2160,696,945,784,1000,731,1150,1060,1269,941,1261,950,1292,584,1410
 {const tw=SPT_W.reduce((a,x)=>a+x,0);for(const [p,r] of [[1,4.5],[2,2],[3,.5]]){let c=0,prev=0;S.spt.mins[p]=SPT_W.map(x=>{c+=x;const t=Math.round(114*r*c/tw),m=Math.max(1,t-prev);prev+=m;return m})}}
 S.spt.mins[1]=S.spt.mins[1].map(m=>Math.max(10,m)); // 1. čitanje: nijedno SPT pitanje kraće od 10 min
 [39,42,64].forEach(n=>{if(S.spt.q.length)S.spt.q[n-1]={"39": "Grupno-diferencirana prava: liberalni kulturalizam i granice autonomije", "42": "Modeli multikulturalizma: slučaj imigrantskih grupa", "64": "Postdemokratija kao pojmovni otklon od realne demokratije"}[n]});
-// kolokvijum: 15. 12., počinje se 8. 12. · Orlović, Partije i partijski sistemi · skripta (23 str.), 20 pitanja · samo čitanje
-const KOL_Q=["Pojam, poreklo i nastanak političkih partija", "Konstitutivni elementi i definisanje partija", "Uloga i funkcije partija", "Tipologija partija – kadrovske, masovne i sveobuhvatne partije", "Tipologija partija – kartel, klijentelističke i partije kao izborno-profesionalne organizacije", "Unutrašnji odnosi i modeli partijske organizacije", "Partije kao piramidalne organizacije moći", "Teorija društvenih rascepa, Lipset-Rokanov model", "Kritike i korekcije modela društvenih rascepa i primena modela u Istočnoj i Centralnoj Evropi", "Teorije partijskih sistema", "Partijski sistemi sa dominantnom strankom, dvopartijski, višepartijski, umerenog i polarizovanog pluralizma", "Međuuticaj izbornog i partijskog sistema, „Diveržeov zakon“ i „Diveržeova hipoteza“", "Institucionalni i sociostrukturni uticaji na partijski sistem, međuuticaj socijalnih rascepa i izbornog sistema na partijski sistem", "Političke partije i politički marketing", "Političke partije i izborne kampanje", "Šta sve utiče na izborne kampanje?", "Značaj političkih partija za demokratiju i odnos između unutarpartijske nedemokratičnosti i demokratije", "Institucionalizacija partija u novim demokratijama i demokratizacija", "Antipartijski sentimenti, sumnja u partije i kritika partija", "Da li političke partije imaju alternativu?"];
-// dužina svakog pitanja u stranama skripte
-const KOL_W=[1.1,1.25,.65,1,1.6,1.95,.75,1.5,.75,1.25,1.65,1.3,.8,1.15,.9,1.65,1.25,.65,1.05,.8];
-S.kol={short:'PIPS',name:'Orlović: Partije i partijski sistemi',exam:15,examTxt:'15. 12.',q:KOL_Q,
- areas:[['Pojam, funkcije i tipologija partija',1,5],['Organizacija i moć',6,7],['Rascepi i partijski sistemi',8,11],['Izborni sistem, marketing i kampanje',12,16],['Partije i demokratija',17,20]],
- msg:{T:Array.from({length:5},()=>({l:[],p:[]})),GL:SPT_MSG.GL,GP:SPT_MSG.GP},mins:{}};
-PAGES.kol=23;
-const lbl=s=>s==='kol'?'PIPS<span class="sk">klk</span>':S[s].short;
-const ORD={kol:0,spi:1,spt:2}; // redosled u danu: SPI pa SPT
-S.kol.mins[1]=KOL_W.map(w=>Math.max(10,Math.round(w*3))); // čitanje, nijedno kraće od 10 min
-S.kol.mins[2]=KOL_W.map(w=>Math.max(1,Math.round(w))); // pređi sve: 1 min po strani
-const KOL_PN={1:'Samo čitanje',2:'Pređi sve'};
+const lbl=s=>S[s].short;
+const ORD={spi:1,spt:2}; // redosled u danu: SPI pa SPT
 const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Jučerašnje gradivo – teze',4:'Finalni prolaz'};
 const aiOf=(s,n)=>S[s].areas.findIndex(a=>n>=a[1]&&n<=a[2]);
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
@@ -223,7 +212,7 @@ const START=8;
 const DAYS=range(START,18);
 const isExam=d=>d===17||d===18;
 const isFree=d=>state&&state.free&&d in state.free?!!state.free[d]:[8,9,10,13].includes(d);
-const dayInfo=d=>d===16?'samo SPT · 14–20h, spavanje, 00–07h · ispit 17. 12. u 09:00':d===17?'samo SPI · 15–21h, spavanje, 01–10h · ispit 18. 12. u 12:00':d===18?'ispit iz SPI u 12:00':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan':'radni dan';
+const dayInfo=d=>d===16?'samo SPT · 15–20h, spavanje, 00–07h · ispit 17. 12. u 09:00':d===17?'samo SPI · 15–21h, spavanje, 01–10h · ispit 18. 12. u 12:00':d===18?'ispit iz SPI u 12:00':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan':'radni dan';
 function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].areas[aiOf(s,n)][0];if(!seen.includes(nm))seen.push(nm)}return seen.length<=3?seen.join(', '):seen.slice(0,2).join(', ')+' … '+seen[seen.length-1]}
 // ---- ako kasniš sa 1. čitanjem, ostatak se ravnomerno raspoređuje na preostale dane (slobodan dan nosi duplo) ----
 const sumL=(s,p,l)=>l.reduce((x,n)=>x+S[s].mins[p][n-1],0);
@@ -284,9 +273,7 @@ function basePlan(){
  // SPI popunjava dane tako da ukupno opterećenje bude što ujednačenije
  const load=d=>spt.filter(t=>t.d===d).reduce((x,t)=>x+sumL(t.s,t.p,range(t.a,t.b)),0);
  const spi=subjectPlan('spi',15,[16,17],START,load);
- // kolokvijum: čitanje od 8. do 13., a 14. (dan pred kolokvijum) pređe se sve
- const kol=[[1,8,1,5],[1,9,6,7],[1,10,8,11],[1,11,12,13],[1,12,14,16],[1,13,17,20],[2,14,1,20]].flatMap(([p,d,a,b])=>runs('kol',p,d,range(a,b)));
- return [...spt,...spi,...kol]
+ return [...spt,...spi]
 }
 // predmet kod kog 1. čitanje kasni dobija nov raspored za preostale dane: isti redosled pitanja, po celim oblastima gde može
 function spread(t0,base){
@@ -302,7 +289,7 @@ function spread(t0,base){
 const dt=(d,h,m)=>new Date(2026,11,d,h,m||0).getTime();
 // svaki predmet ima dva bloka učenja; između njih je spavanje
 const FIN={
- spt:{d:16,seg:[[dt(16,14),dt(16,20)],[dt(17,0),dt(17,7)]],late:dt(17,8)},
+ spt:{d:16,seg:[[dt(16,15),dt(16,20)],[dt(17,0),dt(17,7)]],late:dt(17,8)},
  spi:{d:17,seg:[[dt(17,15),dt(17,21)],[dt(18,1),dt(18,10)]],late:dt(18,11)}};
 const SLEEP=[[dt(16,20),dt(17,0)],[dt(17,21),dt(18,1)]];
 const hhmm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -338,14 +325,14 @@ function makeFin(s){
  const at={};let i=0,t=segs[0][0];
  const go=min=>{let left=min*60000;while(i<segs.length-1&&t+left>segs[i][1]){left-=Math.max(0,segs[i][1]-t);t=segs[++i][0]}t+=left};
  for(const n of todo){if(i<segs.length-1&&t>=segs[i][1])t=segs[++i][0];const a=t;go(m[n-1]);at[n]=[a,t];if(br[n])go(br[n])}
- state.f[s]={v:2,m,br,nov,at,segs}
+ state.f[s]={v:3,m,br,nov,at,segs}
 }
 // dok ne klikneš prvo „Počela“, minuti se računaju od ovog trenutka; posle toga stoje
-function ensureFin(){for(const s in FIN)if(!state.f[s]||state.f[s].v!==2||(!finStarted(s)&&today()<=FIN[s].d))makeFin(s)}
+function ensureFin(){for(const s in FIN)if(!state.f[s]||state.f[s].v!==3||(!finStarted(s)&&today()<=FIN[s].d))makeFin(s)}
 function recalc(s){const d=drift();makeFin(s);state.off={d:today(),v:(state.off&&state.off.d===today()?state.off.v:0)+d};state.cmt=null;save();render()}
 function addFin(){
  ensureFin();
- TASKS=TASKS.filter(t=>t.s==='kol'||t.d<FIN.spt.d);
+ TASKS=TASKS.filter(t=>t.d<FIN.spt.d);
  for(const s in FIN)for(const [,a,b] of S[s].areas)TASKS.push({s,p:4,d:FIN[s].d,a,b,c:0,name:areaLabel(s,a,b)})
 }
 const qm=(s,p,n)=>p===4?state.f[s].m[n-1]:S[s].mins[p][n-1];
@@ -375,13 +362,13 @@ function rebuildTasks(){
 }
 
 const KEY='uporedo_spt_spi_v2';
-const fresh=()=>({t:{},c:{},b:{},free:{},red:{spt:{},spi:{},kol:{}},rz:{spt:{},spi:{},kol:{}},used:{},cu:[],f:{},off:null,pl:[],snz:{},cmt:null,view:'today',day:null,sub:'spt',pass:1,open:{}});
+const fresh=()=>({t:{},c:{},b:{},free:{},red:{spt:{},spi:{}},rz:{spt:{},spi:{}},used:{},cu:[],f:{},off:null,pl:[],snz:{},cmt:null,view:'today',day:null,sub:'spt',pass:1,open:{}});
 let state=fresh();
 try{const o=localStorage.getItem(KEY);if(o)state={...state,...JSON.parse(o)};}catch(e){}
 if(!state.free)state.free={};
 if(!state.f)state.f={};
+if(state.view==='kol')state.view='today';
 if(!state.seed5){state.pass=4;state.view='today';state.day=null;state.open={};state.seed5=1}
-for(const m of ['red','rz'])state[m].kol=state[m].kol||{};
 // već odrađeno: SPI pitanje 1, 8.12. od 18:44, trajalo 16:10
 if(!state.seed){if(!state.t['spi-1-1']){const s=new Date(2026,11,8,18,44).getTime();state.t['spi-1-1']={s,e:s+970000}}state.seed=1}
 if(!state.seed2){const at=(h,m,sec)=>{const s=new Date(2026,11,8,h,m).getTime();return {s,e:s+sec*1000,d:8}};
@@ -513,7 +500,7 @@ function bRow(k){const t=state.b[k]||{};return `<div class="row brk ${t.e?'fin':
 function taskCard(t,pre){const key=pre+id(t.s,t.p,t.d)+'-'+t.a,c=cnt(t),total=t.b-t.a+1,open=!!state.open[key],br=breaksOf(t);let body='';
  if(open&&t.p===3){body=tzRow(t);if(br[t.b])body+=bRow(id(t.s,3,t.b))}
  else if(open){let last=-1;for(let n=t.a;n<=t.b;n++){const ai=aiOf(t.s,n);if(ai!==last){body+=`<div class="area">${S[t.s].areas[ai][0]}</div>`;last=ai}body+=qRow(t.s,t.p,n);if(br[n])body+=bRow(id(t.s,t.p,n))}}
- return `<section class="card ${t.s} ${c===total?'full':''}"><button class="head" onclick="openCard('${key}')"><span><b class="tag">${lbl(t.s)}</b> ${t.c?'<b class="neg">Zaostatak ·</b> ':''}${(t.s==='kol'?KOL_PN:PN)[t.p]}<small>${t.name}</small><small>${pre==='today'?'':t.d+'. 12. · '}pitanja ${t.a}–${t.b}</small></span><span class="r">${t.p===3?(c===total?1:0)+' / 1':c+' / '+total} ${open?'▾':'▸'}<small>${t.p===4&&state.f[t.s].at[t.a]&&state.f[t.s].at[t.b]?hhmm(state.f[t.s].at[t.a][0])+'–'+hhmm(state.f[t.s].at[t.b][1])+' · ':''}${hm(mins(t))}${pauseMin(t)?' + '+hm(pauseMin(t))+' pauza':''}</small></span></button><div class="bar"><i style="width:${c/total*100}%"></i></div>${body}</section>`}
+ return `<section class="card ${t.s} ${c===total?'full':''}"><button class="head" onclick="openCard('${key}')"><span><b class="tag">${lbl(t.s)}</b> ${t.c?'<b class="neg">Zaostatak ·</b> ':''}${PN[t.p]}<small>${t.name}</small><small>${pre==='today'?'':t.d+'. 12. · '}pitanja ${t.a}–${t.b}</small></span><span class="r">${t.p===3?(c===total?1:0)+' / 1':c+' / '+total} ${open?'▾':'▸'}<small>${t.p===4&&state.f[t.s].at[t.a]&&state.f[t.s].at[t.b]?hhmm(state.f[t.s].at[t.a][0])+'–'+hhmm(state.f[t.s].at[t.b][1])+' · ':''}${hm(mins(t))}${pauseMin(t)?' + '+hm(pauseMin(t))+' pauza':''}</small></span></button><div class="bar"><i style="width:${c/total*100}%"></i></div>${body}</section>`}
 function openCard(k){state.open[k]=!state.open[k];save();render()}
 function go(o){Object.assign(state,o);edit='';save();render()}
 const sum=(a,f)=>a.reduce((x,t)=>x+f(t),0);
@@ -521,22 +508,22 @@ function vToday(){const d=Math.max(START,state.day||today()),list=TASKS.filter(t
  let h=`<div class="nav"><button class="btn" onclick="go({day:${Math.max(START,d-1)}})">‹</button><h2>${wd(d)}, ${d}. 12.${d===today()?' · danas':''}</h2><button class="btn" onclick="go({day:${Math.min(18,d+1)}})">›</button></div>`;
  if(d<16)h+=`<div class="mode"><button class="btn ${isFree(d)?'on':''}" onclick="setFree(${d},true)">Slobodna (udri dan)</button><button class="btn ${!isFree(d)?'on':''}" onclick="setFree(${d},false)">Radim</button></div>`;
  h+=`<p class="sum">${dayInfo(d)}</p>`;
- const ex=Object.values(S).filter(s=>s.exam===d);ex.forEach(s=>h+=`<div class="exam">${s===S.kol?'Kolokvijum':'Ispit'}: ${s.name}</div>`);
+ const ex=Object.values(S).filter(s=>s.exam===d);ex.forEach(s=>h+=`<div class="exam">Ispit: ${s.name}</div>`);
  for(const s in FIN)if(FIN[s].d===d&&today()<=d){const f=state.f[s],nv=f.nov.filter(Boolean).length,tot=f.m.reduce((a,x)=>a+x,0);
   h+=`<p class="sum">Učenje: ${f.segs.map(x=>hhmm(x[0])+'–'+hhmm(x[1])).join(', pa spavanje, pa ')} · u proseku ${Math.round(tot/f.m.length)} min po pitanju · neoznačenih kao pročitano: ${nv} <button class="btn" onclick="recalc('${s}')">⟳ Preračunaj od sada</button></p>`}
  if(list.length)h+=`<p class="sum">Plan: <b>${hm(sum(list,mins))}</b> učenja + ${hm(sum(list,pauseMin))} pauza · preostalo ${hm(sum(list,leftMin))}</p>`;
  h+=list.map(t=>taskCard(t,'today')).join('')||(ex.length?'':'<p class="sum">Nema planiranih pitanja.</p>');
  return h}
-function vPlan(){const cell=(d,s)=>{if(S[s].exam===d)return s==='kol'?'<b>KOLOKVIJUM</b>':'<b>ISPIT '+S[s].examTxt.split('· ')[1]+'</b>';return TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.c?'zaostatak · ':''}${{1:t.s==='kol'?'čitanje':'1. čit.',2:t.s==='kol'?'sve':'ponavljanje ½',3:'jučerašnje gradivo – teze',4:'finalni prolaz'}[t.p]}</b> ${t.a}–${t.b}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||'—'};
- return `<div class="tw"><table><tr><th>Dan</th><th class="spt">SPT</th><th class="spi">SPI</th><th class="kol">${lbl('kol')}</th><th>Ukupno</th></tr>${DAYS.map(d=>{const l=TASKS.filter(t=>t.d===d);return `<tr class="${d===today()?'now':''}" onclick="go({view:'today',day:${d}})"><td><b>${d}. 12.</b><small>${wd(d).slice(0,3)}</small>${isExam(d)?'<small>ispit</small>':`<button class="badge ${isFree(d)?'free':'work'}" onclick="setFree(${d},${!isFree(d)},event)" title="Klikni da promeniš">${isFree(d)?'slobodna':'radim'}</button>`}</td><td>${cell(d,'spt')}</td><td>${cell(d,'spi')}</td><td>${cell(d,'kol')}</td><td>${l.length?hm(sum(l,mins))+`<small>+ ${hm(sum(l,pauseMin))} pauza</small>`:'—'}</td></tr>`}).join('')}</table></div><p class="sum">Ukupno učenja: SPT ${hm(sum(TASKS.filter(t=>t.s==='spt'),mins))} · SPI ${hm(sum(TASKS.filter(t=>t.s==='spi'),mins))} · ${lbl('kol')} ${hm(sum(TASKS.filter(t=>t.s==='kol'),mins))}</p>`}
-function vSub(s){const p=s==='kol'&&state.pass===4?1:state.pass,l=TASKS.filter(t=>t.s===s&&t.p===p);
- return `<h2>${S[s].name}</h2><p class="sum">Ispit ${S[s].examTxt}</p><div class="tabs small">${(s==='kol'?[1,2]:[4,1,2]).map(i=>`<button class="${p===i?'on':''}" onclick="go({pass:${i}})">${(s==='kol'?KOL_PN:PN)[i]}</button>`).join('')}</div><p class="sum">${sum(l,cnt)} / ${S[s].q.length} pitanja · ukupno ${hm(sum(l,mins))}</p>`+l.map(t=>taskCard(t,'sub')).join('')}
+function vPlan(){const cell=(d,s)=>{if(S[s].exam===d)return '<b>ISPIT '+S[s].examTxt.split('· ')[1]+'</b>';return TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.c?'zaostatak · ':''}${{1:'1. čit.',2:'ponavljanje ½',3:'jučerašnje gradivo – teze',4:'finalni prolaz'}[t.p]}</b> ${t.a}–${t.b}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||'—'};
+ return `<div class="tw"><table><tr><th>Dan</th><th class="spt">SPT</th><th class="spi">SPI</th><th>Ukupno</th></tr>${DAYS.map(d=>{const l=TASKS.filter(t=>t.d===d);return `<tr class="${d===today()?'now':''}" onclick="go({view:'today',day:${d}})"><td><b>${d}. 12.</b><small>${wd(d).slice(0,3)}</small>${isExam(d)?'<small>ispit</small>':`<button class="badge ${isFree(d)?'free':'work'}" onclick="setFree(${d},${!isFree(d)},event)" title="Klikni da promeniš">${isFree(d)?'slobodna':'radim'}</button>`}</td><td>${cell(d,'spt')}</td><td>${cell(d,'spi')}</td><td>${l.length?hm(sum(l,mins))+`<small>+ ${hm(sum(l,pauseMin))} pauza</small>`:'—'}</td></tr>`}).join('')}</table></div><p class="sum">Ukupno učenja: SPT ${hm(sum(TASKS.filter(t=>t.s==='spt'),mins))} · SPI ${hm(sum(TASKS.filter(t=>t.s==='spi'),mins))}</p>`}
+function vSub(s){const p=state.pass,l=TASKS.filter(t=>t.s===s&&t.p===p);
+ return `<h2>${S[s].name}</h2><p class="sum">Ispit ${S[s].examTxt}</p><div class="tabs small">${[4,1,2].map(i=>`<button class="${p===i?'on':''}" onclick="go({pass:${i}})">${PN[i]}</button>`).join('')}</div><p class="sum">${sum(l,cnt)} / ${S[s].q.length} pitanja · ukupno ${hm(sum(l,mins))}</p>`+l.map(t=>taskCard(t,'sub')).join('')}
 function vRed(){return Object.keys(S).map(s=>{const l=Object.keys(state.red[s]).filter(n=>state.red[s][n]).map(Number).sort((a,b)=>a-b);return `<section class="card ${s}"><div class="head static"><span><b class="tag">${lbl(s)}</b> Crvena zona</span><span class="r">${l.length}</span></div>${l.map(n=>`<div class="row ${state.rz[s][n]?'fin':''}"><div class="body qt"><span class="n">${n}.</span> ${S[s].q[n-1]}</div><div class="ctl"><button class="btn" onclick="toggle('rz','${s}',${n})">${state.rz[s][n]?'↺':'Ponovljeno'}</button><button class="btn flag on" onclick="toggle('red','${s}',${n})">🔴</button></div></div>`).join('')||'<div class="row">Ništa nije označeno.</div>'}</section>`}).join('')}
 function render(){
  rebuildTasks();
  const v=state.view;
- document.getElementById('nav').innerHTML=[['today','Danas'],['plan','Plan'],['spt','SPT'],['spi','SPI'],['kol',lbl('kol')],['red','Crvena zona']].map(([k,l])=>`<button class="${v===k?'on':''}" onclick="go({view:'${k}',day:null})">${l}</button>`).join('');
- document.getElementById('exams').innerHTML=Object.keys(S).map(s=>{const x=S[s],n=diff(x.exam),kol=s==='kol',c=kol?sum(TASKS.filter(t=>t.s===s&&t.p!==3),cnt):range(1,x.q.length).filter(i=>done(s,4,i)).length,tot=x.q.length*(kol?2:1);return `<div class="ex ${s}"><b>${lbl(s)} · ${x.examTxt}</b><span>${n>1?'još '+n+' dana':n===1?'sutra':n===0?'danas':'prošao'} · ${c}/${tot}</span><div class="bar"><i style="width:${c/tot*100}%"></i></div></div>`}).join('');
+ document.getElementById('nav').innerHTML=[['today','Danas'],['plan','Plan'],['spt','SPT'],['spi','SPI'],['red','Crvena zona']].map(([k,l])=>`<button class="${v===k?'on':''}" onclick="go({view:'${k}',day:null})">${l}</button>`).join('');
+ document.getElementById('exams').innerHTML=Object.keys(S).map(s=>{const x=S[s],n=diff(x.exam),c=range(1,x.q.length).filter(i=>done(s,4,i)).length,tot=x.q.length;return `<div class="ex ${s}"><b>${lbl(s)} · ${x.examTxt}</b><span>${n>1?'još '+n+' dana':n===1?'sutra':n===0?'danas':'prošao'} · ${c}/${tot}</span><div class="bar"><i style="width:${c/tot*100}%"></i></div></div>`}).join('');
  document.getElementById('app').innerHTML=(v==='plan'?vPlan():v==='red'?vRed():S[v]?vSub(v):vToday())+'<p class="foot"><button class="btn" onclick="unlockAudio();beep()">🔔 Poslušaj alarm</button> <button class="btn" id="rst" onclick="resetAll()">Resetuj sve</button></p>';
  const m=document.getElementById('msg');m.textContent=state.cmt?state.cmt.t:'';m.className=state.cmt?state.cmt.k:'';
  tick()}
