@@ -132,7 +132,7 @@ function split(s){const days=PLAN[s][6],m=S[s].mins[6],tot=m.reduce((a,x)=>a+x,0
 
 const lbl=s=>S[s].short;
 const ORD={spi:0,pips:1,pk:2,pkpp:3}; // redosled u danu
-const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Jučerašnje gradivo – teze',4:'Glavni blok · SPI ISPIT',5:'Jutro · SPI usmeni odgovori',6:'Prelazak · sve',7:'Ponovo · brzo sve'};
+const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Jučerašnje gradivo – teze',4:'Glavni blok · usmeni odgovori',5:'Jutro · usmeni odgovori, ponovo',6:'Prelazak · sve',7:'Ponovo · brzo sve'};
 const aiOf=(s,n)=>S[s].areas.findIndex(a=>n>=a[1]&&n<=a[2]);
 const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
 const no=(s,n)=>S[s].code&&S[s].code[n-1]||n;
@@ -159,11 +159,11 @@ const FIN={spi:{d:17,pass:{
  5:{seg:[dt(18,5,45),dt(18,10,15)],block:55,rest:5}}}};
 // ceo raspored: [od, do, naslov, opis]
 const RASPORED=[
- [dt(17,14),dt(17,22,30),'Glavni blok: „SPI ISPIT“ detaljno','Obimnija skripta, sa detaljima. Po pitanju: „Ukratko“ i hronologija, pa ceo tekst, pa prepričaj u par rečenica. Pauza 5–10 min na sat do sat i po.'],
+ [dt(17,14),dt(17,22,30),'Glavni blok: „SPI usmeni odgovori“, prvo čitanje','~26.800 reči. Po pitanju: pročitaj, pa prepričaj naglas u par rečenica. Pauza 5–10 min na sat do sat i po.'],
  [dt(17,22,30),dt(17,23,30),'Zatvaranje prvog dela i priprema za spavanje','Kratko sumiranje, bez novog gradiva.'],
  [dt(17,23,30),dt(18,5,15),'Noćno spavanje','5 h 45 min.'],
  [dt(18,5,15),dt(18,5,45),'Buđenje','Umivanje, kafa ili čaj, lagani doručak.'],
- [dt(18,5,45),dt(18,10,15),'Ponovni prolaz: „SPI usmeni odgovori“','Kraća skripta, ~26.800 reči. Mirno, ceo fajl; teža pitanja naglas.'],
+ [dt(18,5,45),dt(18,10,15),'Ponovni prolaz: „SPI usmeni odgovori“','Ista skripta, brže. Zastani kod pitanja koja ti ne idu i prepričaj ih naglas.'],
  [dt(18,10,15),dt(18,11),'Predah i spremanje','Jedno-dva pitanja za osveženje, pakovanje, polazak na ispit u 11:00.']];
 const phase=()=>Date.now()<dt(18,4)?4:5;
 const fp=(s,p)=>state.f[s][p];
@@ -172,7 +172,7 @@ function raspored(){const n=Date.now();return `<section class="card spi"><div cl
 // broj reči po pitanju: 4 = „SPI usmeni odgovori“, 5 = „SPI ISPIT“
 const SPI_W={4:[837, 727, 673, 1238, 597, 844, 497, 346, 532, 494, 558, 592, 950, 973, 768, 406, 489, 517, 450, 425, 781, 598, 654, 601, 707, 564, 483, 660, 481, 498, 789, 436, 567, 579, 529, 445, 657, 555, 456, 696, 454, 483, 351, 470, 438],5:[1091, 1016, 1046, 1766, 835, 1517, 580, 519, 743, 621, 739, 816, 1070, 1232, 914, 585, 674, 789, 599, 772, 966, 771, 688, 720, 871, 571, 520, 707, 644, 687, 868, 499, 554, 783, 601, 545, 654, 680, 511, 966, 467, 535, 494, 541, 475]};
 const SLEEP=[];
-const VER={spi:15};
+const VER={spi:16};
 const hhmm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const BLOCK=50,REST=10,MEAL=45,UNREAD=2.25; // nepročitano pitanje dobija 2,25× više vremena
 const finStarted=s=>Object.keys(state.t).some(k=>k.startsWith(s+'-4-')||k.startsWith(s+'-5-'));
@@ -191,7 +191,7 @@ function finishAt(s,p){const f=fp(s,p),st=started(s,p);if(!st.length)return 0;le
   if(f.br[n]&&!(b&&b.e)&&!(t&&t.e&&n!==st[st.length-1]))min+=b&&b.s?Math.max(0,f.br[n]-span(b)/60000):f.br[n]}
  return min?Math.max(Date.now(),FIN[s].pass[p].seg[0])+min*60000:0}
 function makePass(s,p,old){
- const F=FIN[s].pass[p],all=range(1,S[s].q.length),w=SPI_W[p===4?5:4];
+ const F=FIN[s].pass[p],all=range(1,S[s].q.length),w=SPI_W[4];
  const keep=n=>!!(old&&old[p]&&done(s,p,n));
  const todo=all.filter(n=>!keep(n));
  const nov=all.map(n=>p===4&&!wasRead(s,n));
@@ -413,7 +413,7 @@ function vToday(){const d=Math.max(START,state.day||today()),list=TASKS.filter(t
   if(list.length)h+=`<p class="sum">Plan: <b>${hm(sum(list,mins))}</b> učenja${sum(list,pauseMin)?' + '+hm(sum(list,pauseMin))+' pauza':''} · preostalo ${hm(sum(list,leftMin))}</p>`;
   h+=list.map(t=>taskCard(t,'today')).join('')||(ex.length?'':'<p class="sum">Nema planiranih pitanja.</p>');
   return h}
-function vPlan(){const KIND={1:'1. čit.',2:'ponavljanje ½',3:'jučerašnje gradivo – teze',4:'ISPIT detaljno',5:'usmeni · ponovo',6:'prelazak',7:'ponovo, brzo'};
+function vPlan(){const KIND={1:'1. čit.',2:'ponavljanje ½',3:'jučerašnje gradivo – teze',4:'usmeni · 1.',5:'usmeni · 2.',6:'prelazak',7:'ponovo, brzo'};
   const cell=(d,s)=>{const ex=S[s].exam===d?'<b>ISPIT '+S[s].examTxt.split('· ')[1]+'</b>':'';if(ex&&s==='spi')return ex;
     return ex+TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.c?'zaostatak · ':''}${KIND[t.p]}</b> ${no(s,t.a)}–${no(s,t.b)}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||ex||'—'};
   const keys=Object.keys(S);
