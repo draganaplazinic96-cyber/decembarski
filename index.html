@@ -43,61 +43,61 @@ h1{font-size:1.4rem}h2{font-size:1.25rem}h3{font-size:1rem}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="top"><span id="drift"></span><span id="now"></span><button class="btn" id="pz" onclick="togglePause()"></button><button class="btn go" id="cd" onclick="closeDay()" hidden>Završila za danas</button></div><div id="msg"></div></div></header>
+<header><div class="wrap"><div class="top"><span id="drift"></span><span id="now"></span><button class="btn go" id="cd" onclick="closeDay()" hidden>Završila za danas</button></div><div id="msg"></div></div></header>
 <div id="alarm" hidden><div class="al"><b>⏰ Vreme je isteklo</b><p id="alTxt"></p><button class="btn go" onclick="alarmDone()">Završila</button><button class="btn stop" onclick="snooze()">Snooze 5 min</button></div></div>
 <main><h1>Plan učenja</h1><div id="exams"></div><nav class="tabs" id="nav"></nav><div id="app"></div></main>
 <script>
 const SPT_Q = [
 "Pozitivna i negativna sloboda",
 "Sloboda kao autonomija",
-"Džon Stjuart Mil i vrednost slobode",
-"Pravo, moral, paternalizam",
+"Mil i vrednost slobode",
+"Pravo, moral i paternalizam",
 "Utilitarizam i njegova privlačnost",
-"Definisanje mere korisnosti: hedonizam blagostanja i nehedonistička korisnost",
-"Definisanje mere korisnosti: zadovoljenje preferencija i preferencije zasnovane na potpunim informacijama",
+"Hedonizam i nehedonistička korisnost mentalnih stanja",
+"Zadovoljenje preferencija i informisane preferencije",
 "Maksimiranje koristi: U-agent i posebni odnosi",
 "Maksimiranje koristi: problem nelegitimnih preferencija",
 "Argumenti u prilog maksimiranja koristi",
-"Utilitarizam i jednakost: spoljne preferencije i sebične preferencije",
+"Utilitarizam i jednakost: spoljne i sebične preferencije",
 "Politika utilitarizma",
 "Rolsova teorija pravde",
 "Rolsov argument jednakosti mogućnosti",
 "Rolsov argument društvenog ugovora",
 "Dvorkinova teorija jednakosti resursa",
-"Primena Dvorkinove teorije jednakosti resursa",
+"Primena Dvorkinove teorije",
 "Politika liberalne jednakosti i država blagostanja",
 "Nova desnica i država blagostanja",
 "Komunitarizam i granice pravde: zajednička značenja",
 "Komunitarizam: individualna prava, opšte dobro i neutralna država",
-"Politički liberalizam: vrednost autonomije i tolerancije u političkoj teoriji",
-"Politički liberalizam i obuhvatni liberalizam: Rolsova koncepcija",
-"Društvena uslovljenost individualne autonomije i dužnost države",
-"Liberalizam i problem kolektivne deliberacije izvan političke sfere",
-"Politički liberalizam: zajedničke vrednosti, solidarnost i društveno jedinstvo",
+"Politički liberalizam: vrednost autonomije i tolerancije",
+"Politički i obuhvatni liberalizam",
+"Društvena uslovljenost individualne autonomije i dužnost države da održi kulturu",
+"Liberalizam i kolektivna deliberacija izvan političke sfere",
+"Politički liberalizam: zajedničke vrednosti, solidarnost, društveno jedinstvo i legitimitet",
 "Liberalni nacionalizam",
 "Nacionalizam i kosmopolitizam",
 "Vrline demokratskih građana",
-"Javna razloženost: agregativna i deliberativna demokratija",
+"Javna razložnost: agregativna i deliberativna demokratija",
 "Građanski republikanizam",
 "Liberalni republikanizam i instrumentalne vrline",
 "Izvori građanskih vrlina",
 "Obrazovanje za građanske vrline",
 "Kosmopolitansko građanstvo",
-"Multikulturalna kritika „građanstva kao prava“",
+"Multikulturalna kritika „građanstva kao prava\"",
 "Politika preraspodele i politika priznanja",
 "Komunitarni i liberalni multikulturalizam",
-"Grupno-diferencirana prava",
+"Grupno-diferencirana prava: liberalni kulturalizam i granice autonomije",
 "Multikulturalizam i izgradnja nacije",
-"Modeli multikulturalizma: slučaj nacionalnih manjina",
+"Modeli multikulturalizma: nacionalne manjine",
 "Modeli multikulturalizma: imigrantske grupe",
 "Polne jednakosti i polne diskriminacije",
 "Javno i privatno: država i civilno društvo",
 "Javno i privatno: lično i društveno",
 "Etika brige i etika pravde: moralne sposobnosti i moralno rasuđivanje",
 "Etika brige i etika pravde: univerzalnost nasuprot očuvanju odnosa",
-"Etika brige i etika pravde: poštovanje čovečanstva i poštovanje posebnosti",
+"Etika brige i etika pravde: poštovanje čovečanstva i poštovanje posebnosti / individualnosti",
 "Etika brige i etika pravde: prava i odgovornosti",
-"Izbori i demokratija: Šmitova kritika",
+"Izbori i demokratija: Šmitova kritika / Šmitova demokratija",
 "Javnost i demokratija",
 "Problem legitimnosti u parlamentarnim demokratijama",
 "Demokratija kao forma i suština (Marksovo gledište)",
@@ -111,8 +111,8 @@ const SPT_Q = [
 "Realistički pojam demokratije",
 "Trijumf demokratije i postdemokratija",
 "Postdemokratija kao dijagnoza stanja realne demokratije",
-"Postdemokratija kao otklon od realne demokratije",
-"Završni bilans: zašto nam je potreban pojam postdemokratije i granice savremene kritike"
+"Postdemokratija kao pojmovni otklon od realne demokratije",
+"Zašto je potreban pojam postdemokratije i granice savremene kritike"
 ];
 
 const SPT_CH=[
@@ -199,10 +199,9 @@ for(const k of ['spt','spi']){const w=S[k].mins[2],tw=w.reduce((a,x)=>a+x,0),out
  S[k].mins=out}
 S.spi.mins[1]=S.spi.mins[1].map((m,i)=>m+(i<3?2:5)); // 1. čitanje: od 4. pitanja njen tempo + 2 min (1–3 su već urađena)
 // SPT po skripti: broj reči po pitanju, raspoređeno 114 str. × (4,5 / 2 / 0,5 min)
-const SPT_W=[1315,975,1014,932,530,582,1127,1028,1235,977,1169,556,958,852,1099,858,712,537,535,661,987,771,644,464,383,650,446,369,589,625,914,550,428,454,365,695,589,585,701,805,593,569,1052,1009,642,753,388,408,1021,698,669,497,564,422,362,475,720,729,738,820,629,584,723,548,354];
+const SPT_W=[2491,1062,1268,959,1156,938,1480,1374,1570,1226,1569,916,1439,789,1361,1302,1054,821,816,949,1327,959,851,640,508,828,721,454,681,869,1202,652,553,581,473,788,685,700,808,967,779,687,1293,1144,720,885,389,404,1135,787,805,586,623,450,427,577,812,800,809,886,705,638,792,687,1534];
 {const tw=SPT_W.reduce((a,x)=>a+x,0);for(const [p,r] of [[1,4.5],[2,2],[3,.5]]){let c=0,prev=0;S.spt.mins[p]=SPT_W.map(x=>{c+=x;const t=Math.round(114*r*c/tw),m=Math.max(1,t-prev);prev+=m;return m})}}
 S.spt.mins[1]=S.spt.mins[1].map(m=>Math.max(10,m)); // 1. čitanje: nijedno SPT pitanje kraće od 10 min
-[39,42,64].forEach(n=>{if(S.spt.q.length)S.spt.q[n-1]={"39": "Grupno-diferencirana prava: liberalni kulturalizam i granice autonomije", "42": "Modeli multikulturalizma: slučaj imigrantskih grupa", "64": "Postdemokratija kao pojmovni otklon od realne demokratije"}[n]});
 const lbl=s=>S[s].short;
 const ORD={spi:1,spt:2}; // redosled u danu: SPI pa SPT
 const PN={1:'1. čitanje · detaljno: čitanje + podvlačenje + teze',2:'Ponavljanje · pola gradiva',3:'Jučerašnje gradivo – teze',4:'Finalni prolaz'};
@@ -212,7 +211,7 @@ const START=8;
 const DAYS=range(START,18);
 const isExam=d=>d===17||d===18;
 const isFree=d=>state&&state.free&&d in state.free?!!state.free[d]:[8,9,10,13].includes(d);
-const dayInfo=d=>d===16?'samo SPT · od 00:30 do 07h · ispit 17. 12. u 09:00':d===17?'samo SPI · od 17h do 10h · ispit 18. 12. u 12:00':d===18?'ispit iz SPI u 12:00':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan':'radni dan';
+const dayInfo=d=>d===16?'samo SPT · 5 sati učenja · ispit 17. 12. u 09:00':d===17?'samo SPI · od 17h do 10h · ispit 18. 12. u 12:00':d===18?'ispit iz SPI u 12:00':isExam(d)?'dan ispita':isFree(d)?'slobodan dan · udri dan':'radni dan';
 function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].areas[aiOf(s,n)][0];if(!seen.includes(nm))seen.push(nm)}return seen.length<=3?seen.join(', '):seen.slice(0,2).join(', ')+' … '+seen[seen.length-1]}
 // ---- ako kasniš sa 1. čitanjem, ostatak se ravnomerno raspoređuje na preostale dane (slobodan dan nosi duplo) ----
 const sumL=(s,p,l)=>l.reduce((x,n)=>x+S[s].mins[p][n-1],0);
@@ -289,9 +288,12 @@ function spread(t0,base){
 const dt=(d,h,m)=>new Date(2026,11,d,h,m||0).getTime();
 // po jedan neprekidan blok učenja za svaki predmet
 const FIN={
- spt:{d:16,seg:[[dt(17,0,30),dt(17,7)]],late:dt(17,8)},
+ spt:{d:16,seg:[[dt(17,2),dt(17,7)]],late:dt(17,7,30)},
  spi:{d:17,seg:[[dt(17,17),dt(18,10)]],late:dt(18,11)}};
 const SLEEP=[];
+const VER={spt:14,spi:11};
+const SPT_BUDGET=255;
+const REV=[3, 6, 3, 3, 4, 2, 3, 2, 7, 2, 2, 3, 3, 2]; // min za tabele po oblasti, ukupno 45 (po duzini tabela u skripti)
 const hhmm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const BLOCK=50,REST=10,MEAL=45,UNREAD=2.25; // nepročitano pitanje dobija 2,25× više vremena
 const finStarted=s=>Object.keys(state.t).some(k=>k.startsWith(s+'-4-'));
@@ -308,14 +310,19 @@ function finishAt(s){const f=state.f[s],st=started(s);if(!st.length)return 0;let
  for(const n of orderOf(s)){const k=id(s,4,n),t=state.t[k],b=state.b[k];
   if(!t||!t.e)min+=t&&t.s?Math.max(0,f.m[n-1]-span(t)/60000):f.m[n-1];
   if(f.br[n]&&!(b&&b.e)&&!(t&&t.e&&n!==st[st.length-1]))min+=b&&b.s?Math.max(0,f.br[n]-span(b)/60000):f.br[n]}
- return min?Date.now()+min*60000:0}
+ if(s==='spt')REV.forEach((r,i)=>{const t=state.t[id(s,5,i+1)];if(!t||!t.e)min+=t&&t.s?Math.max(0,r-span(t)/60000):r});
+  return min?Date.now()+min*60000:0}
 function makeFin(s,fromNow){
+ if(s==='spt'){ // 300 min rasporedjeno po duzini pitanja, najmanje 2 min
+  const tw=SPT_W.reduce((a,x)=>a+x,0),spare=SPT_BUDGET-2*SPT_W.length,q=SPT_W.map(w=>spare*w/tw),m=q.map(x=>2+Math.floor(x));
+  let left=SPT_BUDGET-m.reduce((a,x)=>a+x,0);q.map((x,i)=>[x%1,i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>m[i]++);
+  state.f.spt={v:VER.spt,m,br:{},brk:[],at:{},segs:[],nov:SPT_W.map((x,i)=>!wasRead('spt',i+1))};return}
  const F=FIN[s],old=state.f[s],all=range(1,S[s].q.length);
  const w=s==='spt'?SPT_W:S.spi.mins[2];
  const keep=n=>!!(old&&state.t[id(s,4,n)]&&state.t[id(s,4,n)].e);
  const todo=all.filter(n=>!keep(n)),nov=all.map(n=>old&&keep(n)?old.nov[n-1]:!wasRead(s,n));
  const now=Date.now();
- // SPT uvek kreće od 00:30; „od sada“ samo na dugme ili kad već ima završenih pitanja
+ // SPT uvek kreće od 02:00; „od sada“ samo na dugme ili kad već ima završenih pitanja
  const clip=fromNow||s!=='spt'||all.some(keep);
  let segs=clip?F.seg.filter(x=>x[1]>now).map(x=>[Math.max(x[0],now),x[1]]):F.seg;
  if(!segs.length)segs=[[now,Math.max(now,F.late)]];
@@ -343,17 +350,17 @@ function makeFin(s,fromNow){
  for(const n of todo){if(i<segs.length-1&&t>=segs[i][1])t=segs[++i][0];const a=t;go(m[n-1]);at[n]=[a,t];if(br[n])go(br[n])}
  // pauze se pamte po proteklim minutima učenja, da rade pri bilo kom redosledu
  const brk=[];let cum=0;for(const n of [...started(s).filter(keep),...todo]){cum+=m[n-1];if(br[n])brk.push([cum,br[n]])}
- state.f[s]={v:11,m,br,nov,at,segs,brk}
+ state.f[s]={v:VER[s],m,br,nov,at,segs,brk}
 }
 // dok ne klikneš prvo „Počela“, minuti se računaju od ovog trenutka; posle toga stoje
-function ensureFin(){if(state.f.spt&&state.f.spt.v!==11)state.off=null;for(const s in FIN)if(!state.f[s]||state.f[s].v!==11||(!finStarted(s)&&today()<=FIN[s].d))makeFin(s)}
+function ensureFin(){if(state.f.spt&&state.f.spt.v!==VER.spt)state.off=null;for(const s in FIN)if(!state.f[s]||state.f[s].v!==VER[s]||(!finStarted(s)&&today()<=FIN[s].d))makeFin(s)}
 function recalc(s){const d=drift();makeFin(s,true);state.off={d:today(),v:(state.off&&state.off.d===today()?state.off.v:0)+d};state.cmt=null;save();render()}
 function addFin(){
  ensureFin();
  TASKS=TASKS.filter(t=>t.d<FIN.spt.d);
  for(const s in FIN)for(const [,a,b] of S[s].areas)TASKS.push({s,p:4,d:FIN[s].d,a,b,c:0,name:areaLabel(s,a,b)})
 }
-const qm=(s,p,n)=>p===4?state.f[s].m[n-1]:S[s].mins[p][n-1];
+const qm=(s,p,n)=>p===5?REV[n-1]:p===4?state.f[s].m[n-1]:S[s].mins[p][n-1];
 
 function rebuildTasks(){
  relayout();
@@ -429,15 +436,20 @@ const grp=k=>(state.t[k]&&state.t[k].g)||GRP[k];
 const planOf=(g,k)=>{const x=parse(k);if(g==='b')return x.p===4?(state.f[x.s].br[x.n]||REST):areaEnd(x.s,x.n)?PAUSE_AREA:PAUSE;const l=x.p===3&&grp(k);return l?l.reduce((m,n)=>m+S[x.s].mins[3][n-1],0):qm(x.s,x.p,x.n)};
 function syncGroups(){for(const k in state.t)if(state.t[k].via)delete state.t[k];
  for(const k in state.t){const t=state.t[k];if(t.g&&t.e){const x=parse(k);for(const n of t.g){const j=id(x.s,3,n);if(!state.t[j])state.t[j]={e:t.e,d:t.d,via:k}}}}}
-const isPaused=()=>state.pl.length>0&&state.pl[state.pl.length-1][1]==null;
+const isPaused=()=>false;
 const unpause=()=>{if(isPaused())state.pl[state.pl.length-1][1]=Date.now()};
-function span(t){if(!t||!t.s)return 0;const e=t.e||Date.now();let o=0;state.pl.forEach(([x,y])=>{const a=Math.max(t.s,x),b=Math.min(e,y==null?Date.now():y);if(b>a)o+=b-a});return Math.max(0,e-t.s-o)}
+function span(t){if(!t||!t.s)return 0;const e=t.e||Date.now();let o=0;[].forEach(([x,y])=>{const a=Math.max(t.s,x),b=Math.min(e,y==null?Date.now():y);if(b>a)o+=b-a});return Math.max(0,e-t.s-o)}
 const running=()=>{for(const g of ['t','b'])for(const k in state[g])if(state[g][k].s&&!state[g][k].e)return {g,k};return null};
 const over=(g,k)=>{const t=state[g][k],x=span(t)-planOf(g,k)*60000;return t.e?x:Math.max(0,x)};
 // kašnjenje po stvarnom satu: vreme od prvog „Počela“ tog dana minus ono što je po planu dotle trebalo da prođe
 // (planirano za urađena pitanja + planirane pauze posle njih). „Stani“ zaustavlja brojanje.
 const breakAfter=k=>{const x=parse(k),l=x.p===3&&grp(k);if(l)x.n=l[l.length-1];if(x.p===4)return (state.f[x.s].br[x.n]||0)*60000;return (areaEnd(x.s,x.n)?PAUSE_AREA:x.p===1?PAUSE:0)*60000};
+function sptDrift(){let d=0;for(const [p,len] of [[4,S.spt.q.length],[5,REV.length]])for(let n=1;n<=len;n++){const t=state.t[id('spt',p,n)];if(!t||!t.s)continue;const x=span(t)-qm('spt',p,n)*60000;d+=t.e?x:Math.max(0,x)}return d}
+const revName=n=>'Tabele · '+S.spt.areas[n-1][0]+' (pitanja '+S.spt.areas[n-1][1]+'–'+S.spt.areas[n-1][2]+')';
+function revCard(){let c=0;const rows=REV.map((m,i)=>{const n=i+1,k=id('spt',5,n),t=state.t[k]||{};if(t.e)c++;return `<div class="row ${t.e?'fin':t.s?'run':''}"><div class="body"><div class="qt">${revName(n)}</div><div class="meta">${timeLine('t',k)}</div>${editor('t',k)}</div>${controls('t',k,'Počela')}</div>`}).join('');
+ return `<section class="card spt ${c===REV.length?'full':''}"><div class="head static"><span><b class="tag">SPT</b> Prelaz tabela · svih 65</span><span class="r">${c} / ${REV.length}<small>45 min</small></span></div><div class="bar"><i style="width:${c/REV.length*100}%"></i></div>${rows}</section>`}
 function drift(){
+ if(today()===FIN.spt.d)return sptDrift();
  const now=today(),from=Object.values(FIN).reduce((a,F)=>F.d===now?F.seg[0][0]-3600000:a,0),q=Object.keys(state.t).filter(k=>state.t[k].s>=from&&entryDay(state.t[k])===now);
  if(!q.length)return 0;
  const first=Math.min(...q.map(k=>state.t[k].s)),fin=q.filter(k=>state.t[k].e).sort((a,b)=>state.t[a].e-state.t[b].e),run=q.filter(k=>!state.t[k].e);
@@ -465,7 +477,7 @@ function pick(s,type,ai){const M=S[s].msg,U=state.used[s+type]=state.used[s+type
  const ge=(type==='l'?M.GL:M.GP).map((x,i)=>['g'+i,x]).filter(x=>!U.includes(x[0]));
  if(!th.length&&!ge.length){state.used[s+type]=[];return pick(s,type,ai)}
  const pool=th.length&&(Math.random()<.65||!ge.length)?th:ge,[i,x]=pool[Math.floor(Math.random()*pool.length)];U.push(i);return x}
-function say(k){const x=parse(k),late=drift()>30000;state.cmt={t:pick(x.s,late?'l':'p',aiOf(x.s,x.n)),k:late?'late':'ahead'}}
+function say(k){const x=parse(k),late=drift()>30000;if(x.p===5){state.cmt=null;return}state.cmt={t:pick(x.s,late?'l':'p',aiOf(x.s,x.n)),k:late?'late':'ahead'}}
 function stopAll(){const r=running();if(r)state[r.g][r.k].e=Date.now()}
 // ---- alarm ----
 const SNOOZE=5*60000;
@@ -473,13 +485,13 @@ let audio=null,lastBeep=0,ringing=null;
 // zvuk sme da krene tek posle klika na stranici
 function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 // mekano zvonce: tri tona naviše (C–E–G) sa dugim utihnjavanjem
-function beep(){if(!audio)return;[523.25,659.25,783.99].forEach((f,i)=>{const t=audio.currentTime+i*.22;[[f,.22],[f*2,.04]].forEach(([hz,vol])=>{const o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=hz;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.03);v.gain.exponentialRampToValueAtTime(.0001,t+1.3);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+1.35)})})}
+function beep(){return;[523.25,659.25,783.99].forEach((f,i)=>{const t=audio.currentTime+i*.22;[[f,.22],[f*2,.04]].forEach(([hz,vol])=>{const o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=hz;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.03);v.gain.exponentialRampToValueAtTime(.0001,t+1.3);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+1.35)})})}
 function checkAlarm(){const r=running(),box=document.getElementById('alarm');ringing=null;
  if(r&&!isPaused()){const key=r.g+':'+r.k,at=(state.snz||{})[key]||planOf(r.g,r.k)*60000;if(span(state[r.g][r.k])>=at)ringing=r}
  box.hidden=!ringing;
  if(!ringing){lastBeep=0;return}
  const x=parse(ringing.k);
- document.getElementById('alTxt').textContent=ringing.g==='b'?'Pauza je gotova.':S[x.s].short+' · '+(x.p===3?TEZE:x.n+'. '+S[x.s].q[x.n-1]);
+ document.getElementById('alTxt').textContent=ringing.g==='b'?'Pauza je gotova.':S[x.s].short+' · '+(x.p===3?TEZE:x.p===5?revName(x.n):x.n+'. '+S[x.s].q[x.n-1]);
  if(Date.now()-lastBeep>=4000){lastBeep=Date.now();beep()}}
 function snooze(){if(!ringing)return;state.snz=state.snz||{};state.snz[ringing.g+':'+ringing.k]=span(state[ringing.g][ringing.k])+SNOOZE;save();checkAlarm()}
 function alarmDone(){if(!ringing)return;const {g,k}=ringing;act('end',g,k);checkAlarm()}
@@ -503,7 +515,7 @@ function saveEd(g,k){const old=state[g][k]||{},read=(i,o)=>{const v=document.get
  if(!s)delete state[g][k];else{state[g][k]=e?{s,e,d}:{s,d};if(g==='t'&&(old.g||GRP[k]))state[g][k].g=old.g||GRP[k]}
  edit='';save();render()}
 function controls(g,k,start){const t=state[g][k]||{},a=(x,l,c)=>`<button class="btn ${c}" onclick="act('${x}','${g}','${k}')">${l}</button>`;
- return `<div class="ctl">${t.e?a('reset','↺',''):t.s?a('end','Završila','stop'):a('start',start,'go')}<button class="btn" title="Upiši vreme ručno" onclick="openEd('${g}:${k}')">✎</button>${g==='t'&&parse(k).p!==3?flag(k):''}</div>`}
+ return `<div class="ctl">${t.e?a('reset','↺',''):t.s?a('end','Završila','stop'):a('start',start,'go')}<button class="btn" title="Upiši vreme ručno" onclick="openEd('${g}:${k}')">✎</button>${g==='t'&&parse(k).p!==3&&parse(k).p!==5?flag(k):''}</div>`}
 const flag=k=>{const x=parse(k);return `<button class="btn flag ${state.red[x.s][x.n]?'on':''}" title="Crvena zona" onclick="toggle('red','${x.s}',${x.n})">🔴</button>`};
 function toggle(m,s,n){state[m][s][n]=!state[m][s][n];save();render()}
 function timeLine(g,k){const t=state[g][k]||{},plan=planOf(g,k);let h=`plan ${plan} min`;
@@ -530,9 +542,11 @@ function vToday(){const d=Math.max(START,state.day||today()),list=TASKS.filter(t
  const ex=Object.values(S).filter(s=>s.exam===d);ex.forEach(s=>h+=`<div class="exam">Ispit: ${s.name}</div>`);
  for(const s in FIN)if(FIN[s].d===d&&today()<=d){const f=state.f[s],nv=f.nov.filter(Boolean).length,tot=f.m.reduce((a,x)=>a+x,0);
   const end=finishAt(s);
+  if(s==='spt'){h+=`<p class="sum">${end?'<b>Gotovo oko <span id="eta">'+hhmm(end)+'</span></b> (ako ostalo ide po planu) · ':''}Učenje: 5 h = pitanja ${hm(tot)} (u proseku ${Math.round(tot/f.m.length)} min) + tabele 45 min</p>`;continue}
   h+=`<p class="sum">${end?'<b>Gotovo oko '+hhmm(end)+'</b> (ako ostalo ide po planu) · ':''}Učenje: ${f.segs.map(x=>hhmm(x[0])+'–'+hhmm(x[1])).join(', pa spavanje, pa ')} · u proseku ${Math.round(tot/f.m.length)} min po pitanju · neoznačenih kao pročitano: ${nv} <button class="btn" onclick="recalc('${s}')">⟳ Preračunaj od sada</button></p>`}
- if(list.length)h+=`<p class="sum">Plan: <b>${hm(sum(list,mins))}</b> učenja + ${hm(sum(list,pauseMin))} pauza · preostalo ${hm(sum(list,leftMin))}</p>`;
+ if(list.length&&d!==FIN.spt.d)h+=`<p class="sum">Plan: <b>${hm(sum(list,mins))}</b> učenja${sum(list,pauseMin)?' + '+hm(sum(list,pauseMin))+' pauza':''} · preostalo ${hm(sum(list,leftMin))}</p>`;
  h+=list.map(t=>taskCard(t,'today')).join('')||(ex.length?'':'<p class="sum">Nema planiranih pitanja.</p>');
+ if(d===FIN.spt.d)h+=revCard();
  return h}
 function vPlan(){const cell=(d,s)=>{if(S[s].exam===d)return '<b>ISPIT '+S[s].examTxt.split('· ')[1]+'</b>';return TASKS.filter(t=>t.d===d&&t.s===s).map(t=>`<div class="${cnt(t)===t.b-t.a+1?'ok':''}"><b>${t.c?'zaostatak · ':''}${{1:'1. čit.',2:'ponavljanje ½',3:'jučerašnje gradivo – teze',4:'finalni prolaz'}[t.p]}</b> ${t.a}–${t.b}<small>${t.name}</small><small>${hm(mins(t))} · ${cnt(t)}/${t.b-t.a+1}</small></div>`).join('')||'—'};
  return `<div class="tw"><table><tr><th>Dan</th><th class="spt">SPT</th><th class="spi">SPI</th><th>Ukupno</th></tr>${DAYS.map(d=>{const l=TASKS.filter(t=>t.d===d);return `<tr class="${d===today()?'now':''}" onclick="go({view:'today',day:${d}})"><td><b>${d}. 12.</b><small>${wd(d).slice(0,3)}</small>${isExam(d)?'<small>ispit</small>':`<button class="badge ${isFree(d)?'free':'work'}" onclick="setFree(${d},${!isFree(d)},event)" title="Klikni da promeniš">${isFree(d)?'slobodna':'radim'}</button>`}</td><td>${cell(d,'spt')}</td><td>${cell(d,'spi')}</td><td>${l.length?hm(sum(l,mins))+`<small>+ ${hm(sum(l,pauseMin))} pauza</small>`:'—'}</td></tr>`}).join('')}</table></div><p class="sum">Ukupno učenja: SPT ${hm(sum(TASKS.filter(t=>t.s==='spt'),mins))} · SPI ${hm(sum(TASKS.filter(t=>t.s==='spi'),mins))}</p>`}
@@ -544,7 +558,7 @@ function render(){
  const v=state.view;
  document.getElementById('nav').innerHTML=[['today','Danas'],['plan','Plan'],['spt','SPT'],['spi','SPI'],['red','Crvena zona']].map(([k,l])=>`<button class="${v===k?'on':''}" onclick="go({view:'${k}',day:null})">${l}</button>`).join('');
  document.getElementById('exams').innerHTML=Object.keys(S).map(s=>{const x=S[s],n=diff(x.exam),c=range(1,x.q.length).filter(i=>done(s,4,i)).length,tot=x.q.length;return `<div class="ex ${s}"><b>${lbl(s)} · ${x.examTxt}</b><span>${n>1?'još '+n+' dana':n===1?'sutra':n===0?'danas':'prošao'} · ${c}/${tot}</span><div class="bar"><i style="width:${c/tot*100}%"></i></div></div>`}).join('');
- document.getElementById('app').innerHTML=(v==='plan'?vPlan():v==='red'?vRed():S[v]?vSub(v):vToday())+'<p class="foot"><button class="btn" onclick="unlockAudio();beep()">🔔 Poslušaj alarm</button> <button class="btn" id="rst" onclick="resetAll()">Resetuj sve</button></p>';
+ document.getElementById('app').innerHTML=(v==='plan'?vPlan():v==='red'?vRed():S[v]?vSub(v):vToday())+'<p class="foot"><button class="btn" id="rst" onclick="resetAll()">Resetuj sve</button></p>';
  const m=document.getElementById('msg');m.textContent=state.cmt?state.cmt.t:'';m.className=state.cmt?state.cmt.k:'';
  tick()}
 let lastDay=today(),lastKey='';
@@ -554,12 +568,13 @@ function tick(){
  const d=drift(),r=running(),pz=isPaused(),el=document.getElementById('drift');
  el.className=pz?'':d>30000?'late':d<-30000?'ahead':'';
  const dt=Math.abs(d)>=3600000?hm(Math.abs(d)/60000):mmss(d);
- el.textContent=pz?'Pauza':d>30000?'Kasniš '+dt:d<-30000?'Ispred si '+dt:'Na vremenu';
+ const spt=today()===FIN.spt.d;
+ el.textContent=pz?'Pauza':d>30000?(spt?'U minusu ':'Kasniš ')+dt:d<-30000?(spt?'U plusu ':'Ispred si ')+dt:spt?'Na nuli':'Na vremenu';
  const rest=(g,k)=>{const x=planOf(g,k)*60000-span(state[g][k]);return (x>=0?'preostalo ':'prekoračeno ')+mmss(x)};
- document.getElementById('now').textContent=r?(r.g==='b'?'Pauza':S[parse(r.k).s].short+' · pitanje '+parse(r.k).n)+' · '+rest(r.g,r.k):'Ništa nije u toku';
- document.getElementById('pz').textContent=pz?'▶ Nastavi':'⏸ Stani';
+ document.getElementById('now').textContent=r?(r.g==='b'?'Pauza':S[parse(r.k).s].short+(parse(r.k).p===5?' · tabele '+parse(r.k).n+'/14':' · pitanje '+parse(r.k).n))+' · '+rest(r.g,r.k):'Ništa nije u toku';
+ const eta=document.getElementById('eta');if(eta){const e=finishAt('spt');if(e)eta.textContent=hhmm(e)}
  document.querySelectorAll('[data-el]').forEach(e=>{const [g,k]=e.dataset.el.split(':');e.textContent=rest(g,k)});
- if(r&&r.g==='t'&&!pz){const o=span(state.t[r.k])-planOf('t',r.k)*60000;const key=o>0?r.k+':'+Math.floor(o/300000):'';if(key&&key!==lastKey){lastKey=key;say(r.k);save();const m=document.getElementById('msg');m.textContent=state.cmt.t;m.className=state.cmt.k}}}
+ if(r&&r.g==='t'&&!pz){const o=span(state.t[r.k])-planOf('t',r.k)*60000;const key=o>0&&parse(r.k).p!==5?r.k+':'+Math.floor(o/300000):'';if(key&&key!==lastKey){lastKey=key;say(r.k);save();const m=document.getElementById('msg');m.textContent=state.cmt.t;m.className=state.cmt.k}}}
 function togglePause(){if(isPaused())unpause();else state.pl.push([Date.now(),null]);save();tick()}
 function resetAll(){const b=document.getElementById('rst');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Klikni ponovo za brisanje';return}armed=0;state=fresh();state.seed=1;state.seed2=1;state.seed3=1;state.seed4=1;state.seed5=1;state.pass=4;save();render()}
 function draft(k,v){state.c[k]=state.c[k]||{};state.c[k].t=v;save()}
