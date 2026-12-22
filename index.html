@@ -154,6 +154,8 @@ PLAN.spt={6:W3,7:R3};
 PLAN.spi={6:W3,7:[[54,60],[55,119]]};
 // dan pred ispit: finalno ponavljanje celog gradiva tog predmeta
 PLAN.spt[7]=53; PLAN.spi[7]=55; PLAN.part[7]=50; PLAN.pki[7]=69; PLAN.psi[7]=71; PLAN.ibo[7]=80; PLAN.pkul[7]=81;
+// Politička kultura je prebačena u april (april se još ne planira); pitanja ostaju u kodu
+delete S.pkul; delete PLAN.pkul; NEW.splice(NEW.indexOf('pkul'),1);
 if(S.pseu.exam<=62)PLAN.pseu[7]=S.pseu.exam-1;
 // januar: ravnomerni dani do poslednjeg ispita (prvi prelazak ne mora ceo do 13. 1.)
 PLAN.pkpp[6]=[[28,90],[29,90],[30,90],[31,90],[32,90],[33,72],[34,72],[35,72],[36,72]];
@@ -206,7 +208,7 @@ const DAYS=range(START,END);
 const isExam=d=>Object.values(S).some(s=>s.exam===d);
 const DAYINFO={22:'PSSD mali: sve da se pročita',23:'PSSD mali kolokvijum u 10:30 (slušaonica 10) · posle toga PK',24:'PK · sve da se pređe',25:'Radiš. Učenje od ponoći je pod 26. 12.',26:'Od 00:00 do 08:30 ponavljanje za PK. U 10:00 PK popravni (čitaonica, V sprat, 1 h)',28:'Počinje učenje za PKPP, PSSD, PSEU, SPT i SPI',41:'Samo PKPP · sutra ispit',45:'Samo PSSD · sutra ispit',47:'Počinje SPI',48:'Počinje ponavljanje za PSEU',50:'PIPS · sutra ispit',51:'PIPS ispit u 10:00 · posle toga PSEU i SPT',53:'Samo SPT · sutra ispit',54:'SPT ispit u 9:00 · posle toga SPI',55:'SPI ponavljanje · sutra ispit',56:'SPI ispit u 9:00'};
 OFF.forEach(d=>DAYINFO[d]='Praznici · nema učenja');
-DAYINFO[FEB]='Počinje učenje za februar: PSSD, PKPP i IBO';DAYINFO[70]='PK ispit · posle toga PSSD';DAYINFO[72]='PSSD ispit u 12:00';DAYINFO[82]='PKPP ispit u 12:00';DAYINFO[81]='IBO ispit u 9:00 · posle toga PKPP';
+DAYINFO[FEB]='Počinje učenje za februar: PSSD i IBO';DAYINFO[70]='PK ispit · posle toga PSSD';DAYINFO[72]='PSSD ispit u 12:00';DAYINFO[81]='IBO ispit u 9:00';
 const dayInfo=d=>DAYINFO[d]||'';
 function areaLabel(s,a,b){const seen=[];for(let n=a;n<=b;n++){const nm=S[s].areas[aiOf(s,n)][0];if(!seen.includes(nm))seen.push(nm)}return seen.length<=3?seen.join(', '):seen.slice(0,2).join(', ')+' … '+seen[seen.length-1]}
 const dayNo=ms=>ms>=new Date(2026,11,26).getTime()&&ms<new Date(2026,11,26,4).getTime()?26:Math.round((studyDate(ms)-new Date(2026,11,0))/86400000);
