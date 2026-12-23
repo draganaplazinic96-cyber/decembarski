@@ -125,25 +125,31 @@ for(const s of NEW){const x=S[s],tw=x.words;if(x.mins)continue;x.mins={};
   x.msg={GL:NEWMSG[s].GL,GP:NEWMSG[s].GP,T:x.areas.map(()=>({l:[],p:[]}))}}
 // PSSD mali: 7:00–9:30, ima štopericu (ostali predmeti samo štikliranje)
 const tm=s=>s==='pssd';
-const P_BASE=[14,14,14,3,11,12,10,12,9,21,10,12,8,4,4,4,3]; // odnos dužina po stavkama
+const P_BASE=[14,14,14,3,11,12,10,12,9,21,10];
+// bez dela „Pitanja i odgovori“; pauza od 15 min posle skripte (stavka 8)
+for(const k of ['q','words'])S.pssd[k]=S.pssd[k].slice(0,11);
+S.pssd.areas=S.pssd.areas.slice(0,2);
+const P_PAUSE=15,P_BK='pssd-6-8';
+const pReserve=()=>{const b=state.b[P_BK],t=state.t['pssd-6-9'];return (b&&b.e)||(t&&t.s)?0:P_PAUSE}; // odnos dužina po stavkama
 const P_START=new Date(2026,11,23,7,0).getTime(),P_END=new Date(2026,11,23,9,30).getTime();
 const P_NAME=S.pssd.q.map(x=>x.slice(x.indexOf(' · ')+3)),P_AREA=S.pssd.areas.map(a=>a[0].replace(/ · \d.*$/,''));
 S.pssd.mins={6:[]};
 let P_REF=P_START;
 // posle svake završene stavke preostalo vreme do 9:30 deli se na preostale stavke, srazmerno dužini
 function recalc(){const m=S.pssd.mins[6],T=n=>state.t['pssd-6-'+n],fin=n=>!!(T(n)&&T(n).e),all=P_BASE.map((x,i)=>i+1);
- const ends=all.filter(fin).map(n=>T(n).e);P_REF=Math.max(P_START,...ends);
- const rest=all.filter(n=>!fin(n)),old=rest.reduce((a,n)=>a+P_BASE[n-1],0),f=Math.max(0,(P_END-P_REF)/60000)/(old||1),total=P_BASE.reduce((a,x)=>a+x,0),at={};
- all.filter(fin).forEach(n=>m[n-1]=T(n).pl||Math.round(P_BASE[n-1]*150/total*2)/2);
+ const ends=all.filter(fin).map(n=>T(n).e);const B=state.b[P_BK];P_REF=Math.max(P_START,...ends,(B&&B.e)||0);
+ const rest=all.filter(n=>!fin(n)),old=rest.reduce((a,n)=>a+P_BASE[n-1],0),gap=rest.some(n=>n>8)?pReserve():0,f=Math.max(0,(P_END-P_REF)/60000-gap)/(old||1),total=P_BASE.reduce((a,x)=>a+x,0),at={};
+ all.filter(fin).forEach(n=>m[n-1]=T(n).pl||Math.round(P_BASE[n-1]*(150-P_PAUSE)/total*2)/2);
  let c=0,prev=0,t=P_REF;
- for(const n of rest){c+=P_BASE[n-1]*f;const v=Math.max(.5,Math.round((c-prev)*2)/2);prev+=v;m[n-1]=v;at[n]=[t,t+v*60000];t+=v*60000}
+ for(const n of rest){c+=P_BASE[n-1]*f;const v=Math.max(.5,Math.round((c-prev)*2)/2);prev+=v;m[n-1]=v;at[n]=[t,t+v*60000];t+=v*60000+(n===8?gap*60000:0)}
  S.pssd.q=P_NAME.slice();S.pssd.areas.forEach((a,i)=>a[0]=P_AREA[i])}
 // kašnjenje: koliko je tekuća stavka probila svoje novo vreme
 function pState(){const T=n=>state.t['pssd-6-'+n],all=P_BASE.map((x,i)=>i+1),rest=all.filter(n=>!(T(n)&&T(n).e)),run=rest.find(n=>T(n)&&T(n).s),cur=run||rest[0];
- const late=cur?(Date.now()-P_REF)/60000-S.pssd.mins[6][cur-1]:0;
- const total=P_BASE.reduce((a,x)=>a+x,0),planned=all.filter(n=>!rest.includes(n)).reduce((a,n)=>a+P_BASE[n-1]*150/total,0);
- const ahead=rest.length<all.length?(P_START+planned*60000-P_REF)/60000:0;
- return {cur,run,late:Math.max(0,late),ahead:Math.max(0,ahead)}}
+ const B=state.b[P_BK],pause=!!(B&&B.s&&!B.e),gap=cur===9?pReserve():0;
+ const late=pause?span(B,true)/60000-P_PAUSE:cur?(Date.now()-P_REF)/60000-gap-S.pssd.mins[6][cur-1]:0;
+ const total=P_BASE.reduce((a,x)=>a+x,0),planned=all.filter(n=>!rest.includes(n)).reduce((a,n)=>a+P_BASE[n-1]*(150-P_PAUSE)/total,0);
+ const ahead=rest.length<all.length?(P_START+(planned+(B&&B.e?P_PAUSE:0))*60000-P_REF)/60000:0;
+ return {pause,brk:!pause&&!run&&gap>0,cur,run,late:Math.max(0,late),ahead:Math.max(0,ahead)}}
 // prioritet januara: PSEU i SPT se ponavljaju sporije (100 reči/min umesto 150)
 for(const s of ['pseu','spt'])S[s].mins[7]=S[s].words.map(w=>Math.round(w/100*2)/2);
 // noć 25/26 (00:00–08:30): ponavljanje svega, vreme po dužini
@@ -260,7 +266,7 @@ function rebuildTasks(){
   layoutBreaks();
 }
 // nova tri predmeta: pauza 10 min posle svakih ~50 min učenja, svaka četvrta je 45 min (obrok)
-function layoutBreaks(){BR={};
+function layoutBreaks(){BR={[P_BK]:P_PAUSE};
   if(!TIMER)return;
   for(const d of DAYS){const items=TASKS.filter(t=>t.d===d&&t.s!=='pips').flatMap(t=>range(t.a,t.b).map(n=>({s:t.s,p:t.p,n})));
     let acc=0,k=0;items.forEach((x,i)=>{acc+=qm(x.s,x.p,x.n);if(acc>=BLOCK&&i<items.length-1){BR[id(x.s,x.p,x.n)]=++k%4===0&&d!==26?MEAL:REST;acc=0}})}}
@@ -461,7 +467,7 @@ function render(){
  const m=document.getElementById('msg');m.textContent=state.cmt?state.cmt.t:'';m.className=state.cmt?state.cmt.k:'';
  tick()}
 let lastDay=today(),lastCal=calDay(),lastKey='';
-function strip(){const h=document.querySelector('header'),el=document.getElementById('drift'),nw=document.getElementById('now');
+function strip(){const B=()=>state.b[P_BK];const h=document.querySelector('header'),el=document.getElementById('drift'),nw=document.getElementById('now');
  const x=new Date(),m=x.getHours()*60+x.getMinutes();
  document.getElementById('clock').textContent=p2(x.getHours())+':'+p2(x.getMinutes())+':'+p2(x.getSeconds());
  const on=calDay()===23&&x.getDate()===23&&m<630;h.hidden=!on;if(!on)return;
@@ -471,9 +477,10 @@ function strip(){const h=document.querySelector('header'),el=document.getElement
  let t='Sve pređeno';
  if(p.cur){t=(Date.now()<P_START&&!p.run?'Počinješ u 7:00':(p.run?'U toku: ':'Na redu: ')+P_NAME[p.cur-1]);
   if(p.run){const left=planOf('t','pssd-6-'+p.cur)*60000-span(state.t['pssd-6-'+p.cur]);t+=' · '+(left>=0?'preostalo ':'prekoračeno ')+mmss(left)}
+  if(p.pause){const left=P_PAUSE*60000-span(B(),true);t='Pauza · '+(left>=0?'preostalo ':'prekoračeno ')+mmss(left)}else if(p.brk)t='Na redu: pauza 15 min';
   t+=' · gotova u '+hhmm(P_END+late*60000)}
  nw.textContent=t;
- document.querySelectorAll('[data-el^="t:pssd-"]').forEach(e=>{const k=e.dataset.el.slice(2),left=planOf('t',k)*60000-span(state.t[k]);e.textContent=(left>=0?'preostalo ':'prekoračeno ')+mmss(left)})}
+ document.querySelectorAll('[data-el*=":pssd-"]').forEach(e=>{const [g,k]=e.dataset.el.split(':'),left=planOf(g,k)*60000-span(state[g][k],g==='b');e.textContent=(left>=0?'preostalo ':'prekoračeno ')+mmss(left)})}
 setInterval(()=>{if(!TIMER)strip()},1000);
 function tick(){
  if(!TIMER){checkAlarm();strip();if(calDay()!==lastCal){lastCal=calDay();render()}return}
